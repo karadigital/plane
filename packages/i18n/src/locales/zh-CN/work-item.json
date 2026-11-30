@@ -347,7 +347,15 @@
         "title": "无法更新工作项",
         "message": "某些工作项的状态更改不被允许。请确保状态更改是被允许的。"
       }
-    }
+    },
+    "selected": "{count, plural, one {已选择 # 个工作项} other {已选择 # 个工作项}}",
+    "clear": "清除选择",
+    "move_to_cycle": "移至周期",
+    "move_to_module": "移至模块",
+    "mixed_projects": "请选择同一项目中的工作项进行移动",
+    "no_changes": "所选工作项已在该位置",
+    "move_success": "{count, plural, one {已移动 # 个工作项} other {已移动 # 个工作项}}",
+    "move_failed": "{count, plural, one {# 个工作项无法移动} other {# 个工作项无法移动}}"
   },
   "recurring_work_items": {
     "settings": {

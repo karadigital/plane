@@ -347,7 +347,15 @@
         "title": "作業項目を更新できません",
         "message": "一部の作業項目では状態の変更が許可されていません。状態の変更が許可されていることを確認してください。"
       }
-    }
+    },
+    "selected": "{count, plural, one {#件の作業項目を選択中} other {#件の作業項目を選択中}}",
+    "clear": "選択を解除",
+    "move_to_cycle": "サイクルに移動",
+    "move_to_module": "モジュールに移動",
+    "mixed_projects": "移動するには、1つのプロジェクトの作業項目を選択してください",
+    "no_changes": "選択した作業項目はすでに移動先にあります",
+    "move_success": "{count, plural, one {#件の作業項目を移動しました} other {#件の作業項目を移動しました}}",
+    "move_failed": "{count, plural, one {#件の作業項目を移動できませんでした} other {#件の作業項目を移動できませんでした}}"
   },
   "recurring_work_items": {
     "settings": {

@@ -10,6 +10,10 @@ export default defineConfig({
   },
   resolve: {
     alias: [
+      // Same Next.js compat shims as vite.config.ts.
+      { find: /^next\/link$/, replacement: path.resolve(__dirname, "./app/compat/next/link.tsx") },
+      { find: /^next\/navigation$/, replacement: path.resolve(__dirname, "./app/compat/next/navigation.ts") },
+      { find: /^next\/script$/, replacement: path.resolve(__dirname, "./app/compat/next/script.tsx") },
       { find: /^@\/plane-web\/(.*)/, replacement: path.resolve(__dirname, "./ce/$1") },
       { find: /^@\/app\/(.*)/, replacement: path.resolve(__dirname, "./app/$1") },
       { find: /^@\/helpers\/(.*)/, replacement: path.resolve(__dirname, "./helpers/$1") },

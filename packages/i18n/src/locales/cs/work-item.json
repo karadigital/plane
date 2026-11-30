@@ -347,7 +347,15 @@
         "title": "Nelze aktualizovat pracovní položky",
         "message": "Změna stavu není povolena pro některé pracovní položky. Ujistěte se, že je změna stavu povolena."
       }
-    }
+    },
+    "selected": "{count, plural, one {# vybraná pracovní položka} few {# vybrané pracovní položky} many {# vybrané pracovní položky} other {# vybraných pracovních položek}}",
+    "clear": "Zrušit výběr",
+    "move_to_cycle": "Přesunout do cyklu",
+    "move_to_module": "Přesunout do modulu",
+    "mixed_projects": "Pro přesun vyberte pracovní položky z jednoho projektu",
+    "no_changes": "Vybrané pracovní položky už tam jsou",
+    "move_success": "{count, plural, one {# pracovní položka přesunuta} few {# pracovní položky přesunuty} many {# pracovní položky přesunuto} other {# pracovních položek přesunuto}}",
+    "move_failed": "{count, plural, one {# pracovní položku nelze přesunout} few {# pracovní položky nelze přesunout} many {# pracovní položky nelze přesunout} other {# pracovních položek nelze přesunout}}"
   },
   "recurring_work_items": {
     "settings": {

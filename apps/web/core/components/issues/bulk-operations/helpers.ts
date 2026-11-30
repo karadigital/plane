@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+import { sortBy } from "lodash-es";
+
 /** The fields of a work item that a bulk cycle/module move needs. */
 export type TBulkMoveIssue = {
   id: string;
@@ -58,9 +60,10 @@ export const planModuleMove = (
         byModule.set(moduleId, [...(byModule.get(moduleId) ?? []), issue.id]);
       });
     });
-    const removeFrom = [...byModule.entries()]
-      .toSorted(([left], [right]) => left.localeCompare(right))
-      .map(([moduleId, issueIds]) => ({ moduleId, issueIds }));
+    const removeFrom = sortBy([...byModule.keys()]).map((moduleId) => ({
+      moduleId,
+      issueIds: byModule.get(moduleId) ?? [],
+    }));
     return { addTo: null, removeFrom };
   }
 

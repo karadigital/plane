@@ -347,7 +347,15 @@
         "title": "No se pueden actualizar elementos de trabajo",
         "message": "El cambio de estado no está permitido para algunos elementos de trabajo. Asegúrese de que el cambio de estado esté permitido."
       }
-    }
+    },
+    "selected": "{count, plural, one {# elemento de trabajo seleccionado} other {# elementos de trabajo seleccionados}}",
+    "clear": "Borrar selección",
+    "move_to_cycle": "Mover a ciclo",
+    "move_to_module": "Mover a módulo",
+    "mixed_projects": "Seleccione elementos de trabajo de un solo proyecto para moverlos",
+    "no_changes": "Los elementos de trabajo seleccionados ya están ahí",
+    "move_success": "{count, plural, one {# elemento de trabajo movido} other {# elementos de trabajo movidos}}",
+    "move_failed": "{count, plural, one {No se pudo mover # elemento de trabajo} other {No se pudieron mover # elementos de trabajo}}"
   },
   "recurring_work_items": {
     "settings": {

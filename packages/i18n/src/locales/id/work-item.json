@@ -347,7 +347,15 @@
         "title": "Tidak dapat memperbarui item kerja",
         "message": "Perubahan status tidak diizinkan untuk beberapa item kerja. Pastikan perubahan status diizinkan."
       }
-    }
+    },
+    "selected": "{count, plural, one {# item kerja dipilih} other {# item kerja dipilih}}",
+    "clear": "Hapus pilihan",
+    "move_to_cycle": "Pindahkan ke siklus",
+    "move_to_module": "Pindahkan ke modul",
+    "mixed_projects": "Pilih item kerja dari satu proyek untuk memindahkannya",
+    "no_changes": "Item kerja yang dipilih sudah berada di sana",
+    "move_success": "{count, plural, one {# item kerja dipindahkan} other {# item kerja dipindahkan}}",
+    "move_failed": "{count, plural, one {# item kerja gagal dipindahkan} other {# item kerja gagal dipindahkan}}"
   },
   "recurring_work_items": {
     "settings": {

@@ -347,7 +347,15 @@
         "title": "Imposibil de actualizat elementele de lucru",
         "message": "Schimbarea stării nu este permisă pentru unele elemente de lucru. Asigură-te că schimbarea stării este permisă."
       }
-    }
+    },
+    "selected": "{count, plural, one {# activitate selectată} few {# activități selectate} other {# de activități selectate}}",
+    "clear": "Ștergeți selecția",
+    "move_to_cycle": "Mutați în ciclu",
+    "move_to_module": "Mutați în modul",
+    "mixed_projects": "Selectați activități dintr-un singur proiect pentru a le muta",
+    "no_changes": "Activitățile selectate sunt deja acolo",
+    "move_success": "{count, plural, one {# activitate mutată} few {# activități mutate} other {# de activități mutate}}",
+    "move_failed": "{count, plural, one {# activitate nu a putut fi mutată} few {# activități nu au putut fi mutate} other {# de activități nu au putut fi mutate}}"
   },
   "recurring_work_items": {
     "settings": {

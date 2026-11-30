@@ -347,7 +347,15 @@
         "title": "Não é possível atualizar itens de trabalho",
         "message": "A mudança de estado não é permitida para alguns itens de trabalho. Certifique-se de que a mudança de estado seja permitida."
       }
-    }
+    },
+    "selected": "{count, plural, one {# item de trabalho selecionado} many {# itens de trabalho selecionados} other {# itens de trabalho selecionados}}",
+    "clear": "Limpar seleção",
+    "move_to_cycle": "Mover para ciclo",
+    "move_to_module": "Mover para módulo",
+    "mixed_projects": "Selecione itens de trabalho de um único projeto para movê-los",
+    "no_changes": "Os itens de trabalho selecionados já estão lá",
+    "move_success": "{count, plural, one {# item de trabalho movido} many {# itens de trabalho movidos} other {# itens de trabalho movidos}}",
+    "move_failed": "{count, plural, one {Não foi possível mover # item de trabalho} many {Não foi possível mover # itens de trabalho} other {Não foi possível mover # itens de trabalho}}"
   },
   "recurring_work_items": {
     "settings": {
