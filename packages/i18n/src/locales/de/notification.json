@@ -2,6 +2,15 @@
   "notification": {
     "label": "Posteingang",
     "page_label": "{workspace} - Posteingang",
+    "realtime": {
+      "mentioned_you": "{actor} hat Sie erwähnt",
+      "assigned_you": "{actor} hat Ihnen ein Arbeitselement zugewiesen",
+      "desktop_title": "Plane",
+      "enable_browser_notifications": "Browser-Benachrichtigungen aktivieren",
+      "browser_notifications_blocked": "Browser-Benachrichtigungen sind in Ihren Browsereinstellungen blockiert",
+      "turn_off": "Benachrichtigungs-Popups deaktivieren",
+      "turn_on": "Benachrichtigungs-Popups aktivieren"
+    },
     "options": {
       "mark_all_as_read": "Alle als gelesen markieren",
       "mark_read": "Als gelesen markieren",

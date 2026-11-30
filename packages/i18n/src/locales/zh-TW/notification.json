@@ -2,6 +2,15 @@
   "notification": {
     "label": "收件匣",
     "page_label": "{workspace} - 收件匣",
+    "realtime": {
+      "mentioned_you": "{actor} 提及了您",
+      "assigned_you": "{actor} 指派了一個工作事項給您",
+      "desktop_title": "Plane",
+      "enable_browser_notifications": "啟用瀏覽器通知",
+      "browser_notifications_blocked": "瀏覽器設定中已封鎖瀏覽器通知",
+      "turn_off": "關閉通知彈出視窗",
+      "turn_on": "開啟通知彈出視窗"
+    },
     "options": {
       "mark_all_as_read": "全部標記為已讀",
       "mark_read": "標記為已讀",

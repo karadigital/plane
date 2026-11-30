@@ -2,6 +2,15 @@
   "notification": {
     "label": "Notifiche",
     "page_label": "{workspace} - Notifiche",
+    "realtime": {
+      "mentioned_you": "Nuova menzione da {actor}",
+      "assigned_you": "{actor} le ha assegnato un elemento di lavoro",
+      "desktop_title": "Plane",
+      "enable_browser_notifications": "Abilita le notifiche del browser",
+      "browser_notifications_blocked": "Le notifiche del browser sono bloccate nelle impostazioni del browser",
+      "turn_off": "Disattiva i popup di notifica",
+      "turn_on": "Attiva i popup di notifica"
+    },
     "options": {
       "mark_all_as_read": "Segna tutto come letto",
       "mark_read": "Segna come letto",

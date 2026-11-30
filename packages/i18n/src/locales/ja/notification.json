@@ -2,6 +2,15 @@
   "notification": {
     "label": "受信トレイ",
     "page_label": "{workspace} - 受信トレイ",
+    "realtime": {
+      "mentioned_you": "{actor}さんがあなたをメンションしました",
+      "assigned_you": "{actor}さんが作業項目をあなたに割り当てました",
+      "desktop_title": "Plane",
+      "enable_browser_notifications": "ブラウザー通知を有効にする",
+      "browser_notifications_blocked": "ブラウザーの設定でブラウザー通知がブロックされています",
+      "turn_off": "通知ポップアップをオフにする",
+      "turn_on": "通知ポップアップをオンにする"
+    },
     "options": {
       "mark_all_as_read": "すべて既読にする",
       "mark_read": "既読にする",

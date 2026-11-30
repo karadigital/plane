@@ -2,6 +2,15 @@
   "notification": {
     "label": "Входящие",
     "page_label": "{workspace} - Входящие",
+    "realtime": {
+      "mentioned_you": "{actor} упомянул(а) вас",
+      "assigned_you": "{actor} назначил(а) вам рабочий элемент",
+      "desktop_title": "Plane",
+      "enable_browser_notifications": "Включить уведомления браузера",
+      "browser_notifications_blocked": "Уведомления браузера заблокированы в настройках вашего браузера",
+      "turn_off": "Отключить всплывающие уведомления",
+      "turn_on": "Включить всплывающие уведомления"
+    },
     "options": {
       "mark_all_as_read": "Пометить все как прочитанные",
       "mark_read": "Пометить как прочитанное",

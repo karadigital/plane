@@ -2,6 +2,15 @@
   "notification": {
     "label": "Boîte de réception",
     "page_label": "{workspace} - Boîte de réception",
+    "realtime": {
+      "mentioned_you": "{actor} vous a mentionné",
+      "assigned_you": "{actor} vous a assigné un élément de travail",
+      "desktop_title": "Plane",
+      "enable_browser_notifications": "Activer les notifications du navigateur",
+      "browser_notifications_blocked": "Les notifications du navigateur sont bloquées dans les paramètres de votre navigateur",
+      "turn_off": "Désactiver les fenêtres contextuelles de notification",
+      "turn_on": "Activer les fenêtres contextuelles de notification"
+    },
     "options": {
       "mark_all_as_read": "Tout marquer comme lu",
       "mark_read": "Marquer comme lu",

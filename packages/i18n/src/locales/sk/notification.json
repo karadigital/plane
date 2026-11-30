@@ -2,6 +2,15 @@
   "notification": {
     "label": "Schránka",
     "page_label": "{workspace} - Schránka",
+    "realtime": {
+      "mentioned_you": "{actor} vás spomenul(a)",
+      "assigned_you": "{actor} vám priradil(a) pracovnú položku",
+      "desktop_title": "Plane",
+      "enable_browser_notifications": "Povoliť upozornenia prehliadača",
+      "browser_notifications_blocked": "Upozornenia prehliadača sú zablokované v nastaveniach vášho prehliadača",
+      "turn_off": "Vypnúť vyskakovacie upozornenia",
+      "turn_on": "Zapnúť vyskakovacie upozornenia"
+    },
     "options": {
       "mark_all_as_read": "Označiť všetko ako prečítané",
       "mark_read": "Označiť ako prečítané",

@@ -2,6 +2,15 @@
   "notification": {
     "label": "Skrzynka",
     "page_label": "{workspace} - Skrzynka",
+    "realtime": {
+      "mentioned_you": "{actor} wspomniał(a) o Panu/Pani",
+      "assigned_you": "{actor} przypisał(a) Panu/Pani element pracy",
+      "desktop_title": "Plane",
+      "enable_browser_notifications": "Włącz powiadomienia przeglądarki",
+      "browser_notifications_blocked": "Powiadomienia przeglądarki są zablokowane w ustawieniach przeglądarki",
+      "turn_off": "Wyłącz wyskakujące powiadomienia",
+      "turn_on": "Włącz wyskakujące powiadomienia"
+    },
     "options": {
       "mark_all_as_read": "Oznacz wszystko jako przeczytane",
       "mark_read": "Oznacz jako przeczytane",
