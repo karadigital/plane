@@ -2,6 +2,8 @@
   "module": {
     "label": "{count, plural, one {Modul} few {Module} other {Module}}",
     "no_module": "Kein Modul",
-    "select": "Module hinzufügen"
+    "select": "Module hinzufügen",
+    "create_option": "„{name}“ zu Modulen hinzufügen",
+    "create_failed": "Modul konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
   }
 }

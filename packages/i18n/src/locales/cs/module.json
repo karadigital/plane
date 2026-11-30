@@ -2,6 +2,8 @@
   "module": {
     "label": "{count, plural, one {Modul} few {Moduly} other {Modulů}}",
     "no_module": "Žádný modul",
-    "select": "Přidat moduly"
+    "select": "Přidat moduly",
+    "create_option": "Přidat „{name}“ do modulů",
+    "create_failed": "Modul se nepodařilo vytvořit. Zkuste to prosím znovu."
   }
 }

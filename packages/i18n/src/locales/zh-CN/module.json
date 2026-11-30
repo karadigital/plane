@@ -2,6 +2,8 @@
   "module": {
     "label": "{count, plural, one {模块} other {模块}}",
     "no_module": "无模块",
-    "select": "添加模块"
+    "select": "添加模块",
+    "create_option": "将“{name}”添加到模块",
+    "create_failed": "无法创建模块，请重试。"
   }
 }

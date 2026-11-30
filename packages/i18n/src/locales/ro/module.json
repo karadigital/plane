@@ -2,6 +2,8 @@
   "module": {
     "label": "{count, plural, one {Modul} other {Module}}",
     "no_module": "Niciun modul",
-    "select": "Adaugă module"
+    "select": "Adaugă module",
+    "create_option": "Adăugați „{name}“ la module",
+    "create_failed": "Modulul nu a putut fi creat. Vă rugăm să încercați din nou."
   }
 }

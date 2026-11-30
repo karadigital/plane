@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Placement } from "@popperjs/core";
 import { observer } from "mobx-react";
 import { usePopper } from "react-popper";
+import { Loader } from "lucide-react";
 import { Combobox } from "@headlessui/react";
 // plane imports
 import { useTranslation } from "@plane/i18n";
@@ -16,6 +17,8 @@ import type { IModule } from "@plane/types";
 import { cn, sortBySelectedFirst } from "@plane/utils";
 // hooks
 import { usePlatformOS } from "@/hooks/use-platform-os";
+// local imports
+import { getCreatableModuleName } from "./helpers";
 
 type DropdownOptions =
   | {
@@ -30,6 +33,7 @@ interface Props {
   isOpen: boolean;
   moduleIds?: string[];
   multiple: boolean;
+  onCreateModule?: (name: string) => Promise<void>;
   onDropdownOpen?: () => void;
   placement: Placement | undefined;
   referenceElement: HTMLButtonElement | null;
@@ -37,11 +41,22 @@ interface Props {
 }
 
 export const ModuleOptions = observer(function ModuleOptions(props: Props) {
-  const { getModuleById, isOpen, moduleIds, multiple, onDropdownOpen, placement, referenceElement, value } = props;
+  const {
+    getModuleById,
+    isOpen,
+    moduleIds,
+    multiple,
+    onCreateModule,
+    onDropdownOpen,
+    placement,
+    referenceElement,
+    value,
+  } = props;
   // refs
   const inputRef = useRef<HTMLInputElement | null>(null);
   // states
   const [query, setQuery] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [popperElement, setPopperElement] = useState<HTMLDivElement | null>(null);
   // plane hooks
   const { t } = useTranslation();
@@ -52,7 +67,7 @@ export const ModuleOptions = observer(function ModuleOptions(props: Props) {
     if (isOpen) {
       onOpen();
       if (!isMobile) {
-        inputRef.current && inputRef.current.focus();
+        inputRef.current?.focus();
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -73,13 +88,6 @@ export const ModuleOptions = observer(function ModuleOptions(props: Props) {
 
   const onOpen = () => {
     onDropdownOpen?.();
-  };
-
-  const searchInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (query !== "" && e.key === "Escape") {
-      e.stopPropagation();
-      setQuery("");
-    }
   };
 
   const options: DropdownOptions = moduleIds?.map((moduleId) => {
@@ -111,6 +119,37 @@ export const ModuleOptions = observer(function ModuleOptions(props: Props) {
     query === "" ? options : options?.filter((o) => o.query.toLowerCase().includes(query.toLowerCase())),
     value
   );
+
+  const creatableName = onCreateModule
+    ? getCreatableModuleName(
+        query,
+        (moduleIds ?? []).map((moduleId) => getModuleById(moduleId)?.name ?? "")
+      )
+    : null;
+
+  const handleCreate = async (name: string) => {
+    if (!onCreateModule || submitting) return;
+    setSubmitting(true);
+    try {
+      await onCreateModule(name);
+      setQuery("");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const searchInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (query !== "" && e.key === "Escape") {
+      e.stopPropagation();
+      setQuery("");
+    }
+
+    if (e.key === "Enter" && !e.nativeEvent.isComposing && creatableName && filteredOptions?.length === 0) {
+      e.preventDefault();
+      e.stopPropagation();
+      void handleCreate(creatableName);
+    }
+  };
 
   return (
     <Combobox.Options className="fixed z-10" static>
@@ -159,11 +198,29 @@ export const ModuleOptions = observer(function ModuleOptions(props: Props) {
                   )}
                 </Combobox.Option>
               ))
-            ) : (
+            ) : creatableName ? null : (
               <p className="px-1.5 py-1 text-placeholder italic">{t("common.search.no_matching_results")}</p>
             )
           ) : (
             <p className="px-1.5 py-1 text-placeholder italic">{t("common.loading")}</p>
+          )}
+          {filteredOptions && creatableName && (
+            <button
+              type="button"
+              className="flex w-full items-center gap-1 truncate rounded-sm px-1 py-1.5 text-left text-secondary hover:bg-layer-transparent-hover disabled:cursor-not-allowed"
+              disabled={submitting}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                void handleCreate(creatableName);
+              }}
+            >
+              {submitting ? (
+                <Loader className="spin h-3.5 w-3.5" />
+              ) : (
+                <span className="truncate">+ {t("module.create_option", { name: creatableName })}</span>
+              )}
+            </button>
           )}
         </div>
       </div>
