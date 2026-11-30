@@ -347,7 +347,15 @@
         "title": "Arbeitsaufgaben können nicht aktualisiert werden",
         "message": "Statusänderung ist für einige Arbeitsaufgaben nicht erlaubt. Stellen Sie sicher, dass die Statusänderung zulässig ist."
       }
-    }
+    },
+    "selected": "{count, plural, one {# Arbeitselement ausgewählt} other {# Arbeitselemente ausgewählt}}",
+    "clear": "Auswahl aufheben",
+    "move_to_cycle": "In Zyklus verschieben",
+    "move_to_module": "In Modul verschieben",
+    "mixed_projects": "Arbeitselemente aus einem einzigen Projekt auswählen, um sie zu verschieben",
+    "no_changes": "Die ausgewählten Arbeitselemente sind bereits dort",
+    "move_success": "{count, plural, one {# Arbeitselement verschoben} other {# Arbeitselemente verschoben}}",
+    "move_failed": "{count, plural, one {# Arbeitselement konnte nicht verschoben werden} other {# Arbeitselemente konnten nicht verschoben werden}}"
   },
   "recurring_work_items": {
     "settings": {

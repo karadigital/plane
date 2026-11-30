@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo } from "react";
 // hooks
 import { useMultipleSelectStore } from "@/hooks/store/use-multiple-select-store";
+import { isEditableEventTarget } from "@/hooks/is-editable-event-target";
 //
 import useReloadConfirmations from "./use-reload-confirmation";
 
@@ -72,13 +73,12 @@ export const useMultipleSelect = (props: Props) => {
   const entitiesList: TEntityDetails[] = useMemo(
     () =>
       groups
-        ?.map((groupID) =>
+        ?.flatMap((groupID) =>
           entities?.[groupID]?.map((entityID) => ({
             entityID,
             groupID,
           }))
-        )
-        .flat(1),
+        ),
     [entities, groups]
   );
 
@@ -292,7 +292,7 @@ export const useMultipleSelect = (props: Props) => {
     if (disabled) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!e.shiftKey) return;
+      if (!e.shiftKey || isEditableEventTarget(e.target)) return;
 
       const activeEntityDetails = getActiveEntityDetails();
       const nextActiveEntity = getNextActiveEntity();
@@ -325,7 +325,7 @@ export const useMultipleSelect = (props: Props) => {
     if (disabled) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.shiftKey) return;
+      if (e.shiftKey || isEditableEventTarget(e.target)) return;
       const activeEntityDetails = getActiveEntityDetails();
       // set active entity id to the first entity
       if (["ArrowUp", "ArrowDown"].includes(e.key) && !activeEntityDetails) {

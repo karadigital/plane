@@ -347,7 +347,15 @@
         "title": "İş öğeleri güncellenemiyor",
         "message": "Bazı iş öğeleri için durum değişikliğine izin verilmiyor. Durum değişikliğine izin verildiğinden emin olun."
       }
-    }
+    },
+    "selected": "{count, plural, one {# iş öğesi seçildi} other {# iş öğesi seçildi}}",
+    "clear": "Seçimi temizle",
+    "move_to_cycle": "Döngüye taşı",
+    "move_to_module": "Modüle taşı",
+    "mixed_projects": "Taşımak için tek bir projeden iş öğeleri seçin",
+    "no_changes": "Seçilen iş öğeleri zaten orada",
+    "move_success": "{count, plural, one {# iş öğesi taşındı} other {# iş öğesi taşındı}}",
+    "move_failed": "{count, plural, one {# iş öğesi taşınamadı} other {# iş öğesi taşınamadı}}"
   },
   "recurring_work_items": {
     "settings": {

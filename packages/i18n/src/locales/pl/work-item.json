@@ -347,7 +347,15 @@
         "title": "Nie można zaktualizować elementów pracy",
         "message": "Zmiana stanu nie jest dozwolona dla niektórych elementów pracy. Upewnij się, że zmiana stanu jest dozwolona."
       }
-    }
+    },
+    "selected": "{count, plural, one {Wybrano # element pracy} few {Wybrano # elementy pracy} many {Wybrano # elementów pracy} other {Wybrano # elementu pracy}}",
+    "clear": "Wyczyść zaznaczenie",
+    "move_to_cycle": "Przenieś do cyklu",
+    "move_to_module": "Przenieś do modułu",
+    "mixed_projects": "Aby przenieść elementy pracy, należy wybrać je z jednego projektu",
+    "no_changes": "Wybrane elementy pracy już tam są",
+    "move_success": "{count, plural, one {Przeniesiono # element pracy} few {Przeniesiono # elementy pracy} many {Przeniesiono # elementów pracy} other {Przeniesiono # elementu pracy}}",
+    "move_failed": "{count, plural, one {Nie udało się przenieść # elementu pracy} few {Nie udało się przenieść # elementów pracy} many {Nie udało się przenieść # elementów pracy} other {Nie udało się przenieść # elementu pracy}}"
   },
   "recurring_work_items": {
     "settings": {

@@ -347,7 +347,15 @@
         "title": "작업 항목을 업데이트할 수 없습니다",
         "message": "일부 작업 항목에 대해 상태 변경이 허용되지 않습니다. 상태 변경이 허용되는지 확인하세요."
       }
-    }
+    },
+    "selected": "{count, plural, one {작업 항목 #개 선택됨} other {작업 항목 #개 선택됨}}",
+    "clear": "선택 해제",
+    "move_to_cycle": "사이클로 이동",
+    "move_to_module": "모듈로 이동",
+    "mixed_projects": "이동하려면 한 프로젝트의 작업 항목을 선택하십시오",
+    "no_changes": "선택한 작업 항목이 이미 해당 위치에 있습니다",
+    "move_success": "{count, plural, one {작업 항목 #개를 이동했습니다} other {작업 항목 #개를 이동했습니다}}",
+    "move_failed": "{count, plural, one {작업 항목 #개를 이동할 수 없습니다} other {작업 항목 #개를 이동할 수 없습니다}}"
   },
   "recurring_work_items": {
     "settings": {
