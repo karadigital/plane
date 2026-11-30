@@ -37,6 +37,7 @@ import { ModuleService } from "@/services/module.service";
 //
 import type { IIssueRootStore } from "../root.store";
 import { getAutoStartDate } from "./auto-start-date";
+import { removeModuleId } from "./module-ids";
 import {
   getDifference,
   getGroupIssueKeyActions,
@@ -1036,7 +1037,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     runInAction(() => {
       issueIds.forEach((issueId) => {
         const issueModuleIds = get(this.rootIssueStore.issues.issuesMap, [issueId, "module_ids"]) ?? [];
-        const updatedIssueModuleIds = pull(issueModuleIds, moduleId);
+        const updatedIssueModuleIds = removeModuleId(issueModuleIds, moduleId);
         this.issueUpdate(workspaceSlug, projectId, issueId, { module_ids: updatedIssueModuleIds }, false);
       });
     });
