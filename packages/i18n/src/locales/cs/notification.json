@@ -7,6 +7,7 @@
       "assigned_you": "{actor} vám přiřadil(a) pracovní položku",
       "someone": "Někdo",
       "desktop_title": "Plane",
+      "summary_title": "{count, plural, one {# nové oznámení} few {# nová oznámení} many {# nového oznámení} other {# nových oznámení}}",
       "enable_browser_notifications": "Povolit oznámení prohlížeče",
       "browser_notifications_blocked": "Oznámení prohlížeče jsou zablokována v nastavení vašeho prohlížeče",
       "turn_off": "Vypnout vyskakovací oznámení",

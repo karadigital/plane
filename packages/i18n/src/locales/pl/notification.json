@@ -7,6 +7,7 @@
       "assigned_you": "{actor} przypisał(a) Panu/Pani element pracy",
       "someone": "Ktoś",
       "desktop_title": "Plane",
+      "summary_title": "{count, plural, one {# nowe powiadomienie} few {# nowe powiadomienia} many {# nowych powiadomień} other {# nowego powiadomienia}}",
       "enable_browser_notifications": "Włącz powiadomienia przeglądarki",
       "browser_notifications_blocked": "Powiadomienia przeglądarki są zablokowane w ustawieniach przeglądarki",
       "turn_off": "Wyłącz wyskakujące powiadomienia",

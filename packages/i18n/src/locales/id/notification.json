@@ -7,6 +7,7 @@
       "assigned_you": "{actor} menugaskan item kerja kepada Anda",
       "someone": "Seseorang",
       "desktop_title": "Plane",
+      "summary_title": "{count, plural, one {# notifikasi baru} other {# notifikasi baru}}",
       "enable_browser_notifications": "Aktifkan notifikasi browser",
       "browser_notifications_blocked": "Notifikasi browser diblokir di pengaturan browser Anda",
       "turn_off": "Matikan popup notifikasi",

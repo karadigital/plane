@@ -7,6 +7,7 @@
       "assigned_you": "{actor}님이 회원님에게 작업 항목을 할당했습니다",
       "someone": "누군가",
       "desktop_title": "Plane",
+      "summary_title": "{count, plural, one {새 알림 #개} other {새 알림 #개}}",
       "enable_browser_notifications": "브라우저 알림 사용",
       "browser_notifications_blocked": "브라우저 설정에서 브라우저 알림이 차단되어 있습니다",
       "turn_off": "알림 팝업 끄기",

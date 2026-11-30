@@ -7,6 +7,7 @@
       "assigned_you": "{actor} size bir iş öğesi atadı",
       "someone": "Birisi",
       "desktop_title": "Plane",
+      "summary_title": "{count, plural, one {# yeni bildirim} other {# yeni bildirim}}",
       "enable_browser_notifications": "Tarayıcı bildirimlerini etkinleştirin",
       "browser_notifications_blocked": "Tarayıcı bildirimleri tarayıcı ayarlarınızda engellenmiş",
       "turn_off": "Bildirim açılır pencerelerini kapatın",

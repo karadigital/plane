@@ -7,6 +7,7 @@
       "assigned_you": "{actor} v-a atribuit o activitate",
       "someone": "Cineva",
       "desktop_title": "Plane",
+      "summary_title": "{count, plural, one {# notificare nouă} few {# notificări noi} other {# de notificări noi}}",
       "enable_browser_notifications": "Activați notificările browserului",
       "browser_notifications_blocked": "Notificările browserului sunt blocate în setările browserului dumneavoastră",
       "turn_off": "Dezactivați ferestrele pop-up de notificare",

@@ -10,6 +10,11 @@ import { showDesktopNotification } from "@/lib/desktop-notification";
 import { setToast } from "@plane/propel/toast";
 import { FakeEventSource, setVisibility } from "../utils/fake-event-source";
 
+const showVisible = () => {
+  setVisibility("visible");
+  document.dispatchEvent(new Event("visibilitychange"));
+};
+
 const WORKSPACE_ID = "ws-1";
 const WORKSPACE_SLUG = "acme";
 
@@ -19,6 +24,7 @@ const getUnreadNotificationsCount = vi.fn(async () => undefined);
 const navigate = vi.fn();
 const markNotificationAsRead = vi.fn(async () => undefined);
 
+let notifications: Record<string, { markNotificationAsRead: typeof markNotificationAsRead; read_at?: string }> = {};
 let storedValue: boolean | undefined = true;
 let currentWorkspace: { id: string; slug: string } | undefined = { id: WORKSPACE_ID, slug: WORKSPACE_SLUG };
 
@@ -36,7 +42,7 @@ vi.mock("@/hooks/store/user", () => ({ useUser: () => ({ data: { id: "user-1" } 
 vi.mock("@/hooks/store/use-workspace", () => ({ useWorkspace: () => ({ currentWorkspace }) }));
 vi.mock("@/hooks/store/notifications", () => ({
   useWorkspaceNotifications: () => ({
-    notifications: { "notif-1": { markNotificationAsRead } },
+    notifications,
     mutateNotifications,
     setUnreadNotificationsCount,
     getUnreadNotificationsCount,
@@ -46,12 +52,12 @@ vi.mock("@/hooks/store/notifications", () => ({
 // Imported after the mocks so the hook picks them up.
 const { useNotificationStream } = await import("@/hooks/use-notification-stream");
 
-const buildEvent = (overrides: Record<string, unknown> = {}) => ({
+const buildEvent = (overrides: Record<string, unknown> = {}, id = "notif-1") => ({
   receiver_id: "user-1",
   workspace_id: WORKSPACE_ID,
   kind: "mention",
   notification: {
-    id: "notif-1",
+    id,
     project: "project-1",
     data: { issue: { id: "issue-1", identifier: "KARA", sequence_id: 1, name: "Fix the stream" } },
     triggered_by_details: { display_name: "William" },
@@ -64,6 +70,9 @@ describe("useNotificationStream", () => {
     vi.clearAllMocks();
     FakeEventSource.install();
     storedValue = true;
+    notifications = Object.fromEntries(
+      ["notif-1", "notif-2", "notif-3"].map((id) => [id, { markNotificationAsRead, read_at: undefined }])
+    );
     currentWorkspace = { id: WORKSPACE_ID, slug: WORKSPACE_SLUG };
     setVisibility("visible");
   });
@@ -112,7 +121,60 @@ describe("useNotificationStream", () => {
 
     expect(setUnreadNotificationsCount).toHaveBeenCalledWith("increment", 1, "all");
     expect(showDesktopNotification).toHaveBeenCalledTimes(1);
+    expect(showDesktopNotification).toHaveBeenCalledWith(expect.objectContaining({ tag: "plane-realtime" }));
     expect(setToast).not.toHaveBeenCalled();
+  });
+
+  it("queues a toast while hidden and shows it on return", () => {
+    setVisibility("hidden");
+    renderHook(() => useNotificationStream());
+
+    act(() => FakeEventSource.last().emitNotification(buildEvent()));
+    expect(setToast).not.toHaveBeenCalled();
+
+    act(() => showVisible());
+    expect(setToast).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows one summary toast on return after several events", () => {
+    setVisibility("hidden");
+    renderHook(() => useNotificationStream());
+
+    act(() => {
+      FakeEventSource.last().emitNotification(buildEvent({}, "notif-1"));
+      FakeEventSource.last().emitNotification(buildEvent({}, "notif-2"));
+      FakeEventSource.last().emitNotification(buildEvent({}, "notif-3"));
+    });
+    act(() => showVisible());
+
+    expect(setToast).toHaveBeenCalledTimes(1);
+    expect(setToast).toHaveBeenCalledWith(expect.objectContaining({ title: "notification.realtime.summary_title" }));
+  });
+
+  it("skips the toast on return when the notification was read meanwhile", () => {
+    setVisibility("hidden");
+    renderHook(() => useNotificationStream());
+
+    act(() => FakeEventSource.last().emitNotification(buildEvent()));
+    notifications["notif-1"].read_at = "2026-11-30T10:00:00Z";
+    act(() => showVisible());
+
+    expect(setToast).not.toHaveBeenCalled();
+  });
+
+  it("replaces the desktop notification with a summary during a burst", () => {
+    setVisibility("hidden");
+    renderHook(() => useNotificationStream());
+
+    act(() => {
+      FakeEventSource.last().emitNotification(buildEvent({}, "notif-1"));
+      FakeEventSource.last().emitNotification(buildEvent({}, "notif-2"));
+    });
+
+    expect(showDesktopNotification).toHaveBeenCalledTimes(2);
+    expect(showDesktopNotification).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tag: "plane-realtime", title: "notification.realtime.summary_title" })
+    );
   });
 
   it("drops an event meant for another workspace", () => {

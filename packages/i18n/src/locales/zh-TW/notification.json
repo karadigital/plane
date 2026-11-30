@@ -7,6 +7,7 @@
       "assigned_you": "{actor} 指派了一個工作事項給您",
       "someone": "某人",
       "desktop_title": "Plane",
+      "summary_title": "{count, plural, one {# 則新通知} other {# 則新通知}}",
       "enable_browser_notifications": "啟用瀏覽器通知",
       "browser_notifications_blocked": "瀏覽器設定中已封鎖瀏覽器通知",
       "turn_off": "關閉通知彈出視窗",

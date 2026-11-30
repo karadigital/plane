@@ -7,6 +7,7 @@
       "assigned_you": "{actor} atribuiu um item de trabalho a você",
       "someone": "Alguém",
       "desktop_title": "Plane",
+      "summary_title": "{count, plural, one {# nova notificação} many {# de novas notificações} other {# novas notificações}}",
       "enable_browser_notifications": "Ativar notificações do navegador",
       "browser_notifications_blocked": "As notificações do navegador estão bloqueadas nas configurações do seu navegador",
       "turn_off": "Desativar pop-ups de notificação",

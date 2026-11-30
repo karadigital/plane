@@ -7,6 +7,7 @@
       "assigned_you": "{actor} призначив(-ла) вам робочу одиницю",
       "someone": "Хтось",
       "desktop_title": "Plane",
+      "summary_title": "{count, plural, one {# нове сповіщення} few {# нових сповіщення} many {# нових сповіщень} other {# нового сповіщення}}",
       "enable_browser_notifications": "Увімкнути сповіщення браузера",
       "browser_notifications_blocked": "Сповіщення браузера заблоковано в налаштуваннях вашого браузера",
       "turn_off": "Вимкнути спливаючі сповіщення",

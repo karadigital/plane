@@ -7,6 +7,7 @@
       "assigned_you": "{actor} đã giao một mục công việc cho bạn",
       "someone": "Ai đó",
       "desktop_title": "Plane",
+      "summary_title": "{count, plural, one {# thông báo mới} other {# thông báo mới}}",
       "enable_browser_notifications": "Bật thông báo trình duyệt",
       "browser_notifications_blocked": "Thông báo trình duyệt đang bị chặn trong cài đặt trình duyệt của bạn",
       "turn_off": "Tắt cửa sổ bật lên thông báo",

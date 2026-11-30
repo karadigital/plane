@@ -13,6 +13,12 @@ import { useTranslation } from "@plane/i18n";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import type { TRealtimeNotificationEvent } from "@plane/types";
 import { calculateTimeAgo, generateWorkItemLink } from "@plane/utils";
+import {
+  DESKTOP_TAG,
+  createDeliveryState,
+  flushOnVisible,
+  queueHiddenEvent,
+} from "@/components/workspace-notifications/realtime/delivery";
 import { getRealtimeToastContent } from "@/components/workspace-notifications/realtime/toast-content";
 import { showDesktopNotification } from "@/lib/desktop-notification";
 import { useWorkspaceNotifications } from "@/hooks/store/notifications";
@@ -90,6 +96,8 @@ export const useNotificationStream = () => {
     let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
     let attempt = 0;
     let disposed = false;
+    // Per effect run, so a workspace switch starts with an empty queue.
+    let deliveryState = createDeliveryState();
 
     const openWorkItem = async (event: TRealtimeNotificationEvent) => {
       const { notification } = event;
@@ -112,6 +120,37 @@ export const useNotificationStream = () => {
       // markNotificationAsRead decrements whichever counter matches the open tab, which is
       // not necessarily the one this notification incremented. Resync instead of guessing.
       handlersRef.current.getUnreadNotificationsCount(workspaceSlug).catch(() => undefined);
+    };
+
+    const openNotificationsPage = () => handlersRef.current.navigate(`/${workspaceSlug}/notifications/`);
+
+    const showToast = (event: TRealtimeNotificationEvent) => {
+      const { title, message, kind } = getRealtimeToastContent(event, handlersRef.current.t, calculateTimeAgo);
+      setToast({
+        type: TOAST_TYPE.INFO,
+        title,
+        message,
+        timeout: NOTIFICATION_TOAST_TIMEOUT,
+        icon: createElement(kind === "mention" ? AtSign : UserPlus, { size: 12, className: "text-on-color" }),
+        onClick: () => openWorkItem(event),
+      });
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== "visible") return;
+      const result = flushOnVisible(deliveryState, (id) => !handlersRef.current.notifications[id]?.read_at);
+      deliveryState = result.state;
+      if (!result.toast) return;
+      if (result.toast.mode === "single") {
+        showToast(result.toast.event);
+        return;
+      }
+      setToast({
+        type: TOAST_TYPE.INFO,
+        title: handlersRef.current.t("notification.realtime.summary_title", { count: result.toast.count }),
+        timeout: NOTIFICATION_TOAST_TIMEOUT,
+        onClick: openNotificationsPage,
+      });
     };
 
     const handleEvent = (raw: MessageEvent<string>) => {
@@ -138,23 +177,29 @@ export const useNotificationStream = () => {
       handlersRef.current.mutateNotifications([event.notification]);
       handlersRef.current.setUnreadNotificationsCount("increment", 1, event.kind === "mention" ? "mentions" : "all");
 
-      const { title, message, kind } = getRealtimeToastContent(event, handlersRef.current.t, calculateTimeAgo);
-
       if (document.visibilityState === "visible") {
-        setToast({
-          type: TOAST_TYPE.INFO,
-          title,
-          message,
-          timeout: NOTIFICATION_TOAST_TIMEOUT,
-          icon: createElement(kind === "mention" ? AtSign : UserPlus, { size: 12, className: "text-on-color" }),
-          onClick: () => openWorkItem(event),
-        });
-      } else {
+        showToast(event);
+        return;
+      }
+
+      const queued = queueHiddenEvent(deliveryState, event);
+      deliveryState = queued.state;
+      if (queued.desktop.mode === "single") {
+        const singleEvent = queued.desktop.event;
+        const { title, message } = getRealtimeToastContent(singleEvent, handlersRef.current.t, calculateTimeAgo);
         showDesktopNotification({
           title,
           body: message,
-          tag: notificationId,
-          onClick: () => openWorkItem(event),
+          tag: DESKTOP_TAG,
+          onClick: () => openWorkItem(singleEvent),
+        });
+      } else {
+        const { message } = getRealtimeToastContent(queued.desktop.latest, handlersRef.current.t, calculateTimeAgo);
+        showDesktopNotification({
+          title: handlersRef.current.t("notification.realtime.summary_title", { count: queued.desktop.count }),
+          body: message,
+          tag: DESKTOP_TAG,
+          onClick: openNotificationsPage,
         });
       }
     };
@@ -209,9 +254,11 @@ export const useNotificationStream = () => {
     };
 
     connect();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       disposed = true;
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       if (reconnectTimer) clearTimeout(reconnectTimer);
       closeSource();
     };

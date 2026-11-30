@@ -7,6 +7,7 @@
       "assigned_you": "{actor} vous a assigné un élément de travail",
       "someone": "Quelqu'un",
       "desktop_title": "Plane",
+      "summary_title": "{count, plural, one {# nouvelle notification} many {# de nouvelles notifications} other {# nouvelles notifications}}",
       "enable_browser_notifications": "Activer les notifications du navigateur",
       "browser_notifications_blocked": "Les notifications du navigateur sont bloquées dans les paramètres de votre navigateur",
       "turn_off": "Désactiver les fenêtres contextuelles de notification",
