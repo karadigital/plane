@@ -2,6 +2,8 @@
   "module": {
     "label": "{count, plural, one {模組} other {模組}}",
     "no_module": "無模組",
-    "select": "新增模組"
+    "select": "新增模組",
+    "create_option": "將「{name}」新增至模組",
+    "create_failed": "無法建立模組，請再試一次。"
   }
 }

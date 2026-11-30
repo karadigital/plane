@@ -2,6 +2,8 @@
   "module": {
     "label": "{count, plural, one {mô-đun} other {mô-đun}}",
     "no_module": "Không có mô-đun",
-    "select": "Thêm mô-đun"
+    "select": "Thêm mô-đun",
+    "create_option": "Thêm \"{name}\" vào mô-đun",
+    "create_failed": "Không thể tạo mô-đun. Vui lòng thử lại."
   }
 }
