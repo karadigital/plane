@@ -61,6 +61,11 @@ export class NotificationController {
       return;
     }
 
+    // The client can leave while auth is awaited. Its `close` event has then already fired,
+    // with no listener yet, so a stream registered now would never be cleaned up: it would
+    // hold a heartbeat for 30 minutes and count toward the per-user cap, evicting live tabs.
+    if (req.destroyed || res.writableEnded || res.closed) return;
+
     const workspaceId = typeof req.query.workspace_id === "string" ? req.query.workspace_id : undefined;
 
     res.writeHead(200, SSE_HEADERS);
@@ -90,7 +95,9 @@ export class NotificationController {
       if (!res.writableEnded) res.end();
     }
 
+    // Both, because either may be the one that reports the disconnect. cleanup is idempotent.
     req.on("close", cleanup);
+    res.on("close", cleanup);
     res.on("error", cleanup);
 
     // Spreading reconnects stops a live restart from bringing every browser back at the
