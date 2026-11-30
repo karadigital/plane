@@ -32,6 +32,26 @@ describe("getWorkItemBranchName", () => {
   });
 });
 
+describe("getWorkItemBranchName with unusual project identifiers", () => {
+  const branch = (projectIdentifier: string) => getWorkItemBranchName({ projectIdentifier, sequenceId: 7, name: "x" });
+
+  it("drops characters git or the shell would choke on", () => {
+    expect(branch("A B")).toBe("feature/AB-7-x");
+    expect(branch("AB~1")).toBe("feature/AB1-7-x");
+    expect(branch("AB/")).toBe("feature/AB-7-x");
+    expect(branch("A`reboot`")).toBe("feature/Areboot-7-x");
+    expect(branch('A"$(id)')).toBe("feature/Aid-7-x");
+  });
+
+  it("keeps non-ASCII letters the web form allows", () => {
+    expect(branch("ÇŞĞ")).toBe("feature/ÇŞĞ-7-x");
+  });
+
+  it("falls back to the sequence id when nothing is left of the identifier", () => {
+    expect(branch("~[]")).toBe("feature/7-x");
+  });
+});
+
 describe("slugifyBranchTitle", () => {
   it("removes accents and punctuation", () => {
     expect(slugifyBranchTitle('Café: "login" / SSO — v2.0')).toBe("cafe-login-sso-v2-0");

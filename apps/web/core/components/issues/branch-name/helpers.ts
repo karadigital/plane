@@ -38,7 +38,10 @@ export const getWorkItemBranchName = (args: {
 }): string => {
   const { projectIdentifier, sequenceId, name } = args;
   const slug = slugifyBranchTitle(name);
-  const base = `${BRANCH_PREFIX}${projectIdentifier}-${sequenceId}`;
+  // Identifiers set through the API may contain spaces, quotes or backticks; keep only letters and digits so the
+  // name stays valid for git and the copied `git checkout -b` command is safe to paste into a shell.
+  const identifier = projectIdentifier.replace(/[^\p{L}\p{N}]+/gu, "");
+  const base = identifier ? `${BRANCH_PREFIX}${identifier}-${sequenceId}` : `${BRANCH_PREFIX}${sequenceId}`;
   return slug ? `${base}-${slug}` : base;
 };
 
