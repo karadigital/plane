@@ -381,6 +381,7 @@ export const updateToast = (id: string, props: DistributiveOmit<SetToastProps, "
             message: props.message,
             actionItems: props.actionItems,
             onClick: props.onClick,
+            icon: props.icon,
           },
   });
 };

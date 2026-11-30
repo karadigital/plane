@@ -6,10 +6,14 @@
 
 import { describe, expect, it } from "vitest";
 import type { TRealtimeNotificationEvent } from "@plane/types";
+import { calculateTimeAgo } from "@plane/utils";
 import { getRealtimeToastContent } from "@/components/workspace-notifications/realtime/toast-content";
 
 const t = (key: string, params?: Record<string, unknown>) => (params?.actor ? `${key}:${params.actor}` : key);
 const timeAgo = () => "2 minutes ago";
+const throwingTimeAgo = (): string => {
+  throw new RangeError("Invalid time value");
+};
 
 const buildEvent = (
   kind: "mention" | "assigned" = "mention",
@@ -59,5 +63,15 @@ describe("getRealtimeToastContent", () => {
   it("falls back to the translated 'someone' when the actor has no name", () => {
     const content = getRealtimeToastContent(buildEvent("mention", { triggered_by_details: undefined }), t, timeAgo);
     expect(content.title).toBe("notification.realtime.mentioned_you:notification.realtime.someone");
+  });
+
+  it("keeps the message when the time formatter throws", () => {
+    const content = getRealtimeToastContent(buildEvent("mention"), t, throwingTimeAgo);
+    expect(content.message).toBe("KARA-1 Fix login");
+  });
+
+  it("keeps the message when created_at cannot be parsed by the real formatter", () => {
+    const content = getRealtimeToastContent(buildEvent("mention", { created_at: "not-a-date" }), t, calculateTimeAgo);
+    expect(content.message).toBe("KARA-1 Fix login");
   });
 });

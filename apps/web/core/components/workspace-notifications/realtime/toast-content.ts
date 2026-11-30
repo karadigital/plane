@@ -25,6 +25,14 @@ export const getRealtimeToastContent = (
   if (!issue) return { title, kind };
 
   const base = `${issue.identifier}-${issue.sequence_id} ${issue.name ?? ""}`.trim();
-  const ago = notification.created_at ? timeAgo(notification.created_at) : "";
+  let ago = "";
+  if (notification.created_at) {
+    // An unparseable timestamp makes the formatter throw. The toast must still show without it.
+    try {
+      ago = timeAgo(notification.created_at);
+    } catch {
+      ago = "";
+    }
+  }
   return { title, message: ago ? `${base} • ${ago}` : base, kind };
 };
