@@ -287,6 +287,13 @@
         "duration": "Süre 1 dakika ile 24 saat arasında olmalıdır",
         "generic": "Süre kaydedilemedi. Lütfen tekrar deneyin."
       }
+    },
+    "branch": {
+      "label": "Dal oluştur",
+      "copy_name": "Dal adını kopyala",
+      "copy_command": "git checkout komutunu kopyala",
+      "name_copied": "Dal adı kopyalandı",
+      "command_copied": "Git komutu kopyalandı"
     }
   },
   "sub_work_item": {

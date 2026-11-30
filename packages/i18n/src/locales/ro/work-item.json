@@ -287,6 +287,13 @@
         "duration": "Durata trebuie să fie între 1 minut și 24 de ore",
         "generic": "Timpul nu a putut fi înregistrat. Vă rugăm să încercați din nou."
       }
+    },
+    "branch": {
+      "label": "Creați ramură",
+      "copy_name": "Copiați numele ramurii",
+      "copy_command": "Copiați comanda git checkout",
+      "name_copied": "Numele ramurii a fost copiat",
+      "command_copied": "Comanda git a fost copiată"
     }
   },
   "sub_work_item": {

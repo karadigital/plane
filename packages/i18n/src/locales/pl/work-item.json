@@ -287,6 +287,13 @@
         "duration": "Czas trwania musi wynosić od 1 minuty do 24 godzin",
         "generic": "Nie udało się zarejestrować czasu. Spróbuj ponownie."
       }
+    },
+    "branch": {
+      "label": "Utwórz gałąź",
+      "copy_name": "Kopiuj nazwę gałęzi",
+      "copy_command": "Kopiuj polecenie git checkout",
+      "name_copied": "Skopiowano nazwę gałęzi",
+      "command_copied": "Skopiowano polecenie git"
     }
   },
   "sub_work_item": {

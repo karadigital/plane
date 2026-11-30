@@ -287,6 +287,13 @@
         "duration": "Die Dauer muss zwischen 1 Minute und 24 Stunden liegen",
         "generic": "Zeit konnte nicht erfasst werden. Bitte versuchen Sie es erneut."
       }
+    },
+    "branch": {
+      "label": "Branch erstellen",
+      "copy_name": "Branch-Namen kopieren",
+      "copy_command": "Befehl git checkout kopieren",
+      "name_copied": "Branch-Name kopiert",
+      "command_copied": "Git-Befehl kopiert"
     }
   },
   "sub_work_item": {

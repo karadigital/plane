@@ -287,6 +287,13 @@
         "duration": "時間は 1 分から 24 時間の間で指定してください",
         "generic": "時間を記録できませんでした。もう一度お試しください。"
       }
+    },
+    "branch": {
+      "label": "ブランチを作成",
+      "copy_name": "ブランチ名をコピー",
+      "copy_command": "git checkout コマンドをコピー",
+      "name_copied": "ブランチ名をコピーしました",
+      "command_copied": "git コマンドをコピーしました"
     }
   },
   "sub_work_item": {

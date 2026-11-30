@@ -287,6 +287,13 @@
         "duration": "Doba trvání musí být mezi 1 minutou a 24 hodinami",
         "generic": "Čas se nepodařilo zaznamenat. Zkuste to prosím znovu."
       }
+    },
+    "branch": {
+      "label": "Vytvořit větev",
+      "copy_name": "Kopírovat název větve",
+      "copy_command": "Kopírovat příkaz git checkout",
+      "name_copied": "Název větve zkopírován",
+      "command_copied": "Příkaz git zkopírován"
     }
   },
   "sub_work_item": {

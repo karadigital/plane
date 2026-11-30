@@ -287,6 +287,13 @@
         "duration": "기간은 1분에서 24시간 사이여야 합니다",
         "generic": "시간을 기록하지 못했습니다. 다시 시도해 주십시오."
       }
+    },
+    "branch": {
+      "label": "브랜치 만들기",
+      "copy_name": "브랜치 이름 복사",
+      "copy_command": "git checkout 명령 복사",
+      "name_copied": "브랜치 이름이 복사되었습니다",
+      "command_copied": "git 명령이 복사되었습니다"
     }
   },
   "sub_work_item": {

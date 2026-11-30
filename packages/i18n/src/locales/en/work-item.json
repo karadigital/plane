@@ -287,6 +287,13 @@
         "duration": "Duration must be between 1 minute and 24 hours",
         "generic": "Couldn't log time. Please try again."
       }
+    },
+    "branch": {
+      "label": "Create branch",
+      "copy_name": "Copy branch name",
+      "copy_command": "Copy git checkout command",
+      "name_copied": "Branch name copied",
+      "command_copied": "Git command copied"
     }
   },
   "sub_work_item": {
