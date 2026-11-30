@@ -70,6 +70,28 @@ describe("ModuleDropdownBase create flow", () => {
     await waitFor(() => expect(onChange).toHaveBeenCalledWith("m2"));
   });
 
+  it("keeps a module selected while the create request was in flight", async () => {
+    const onChange = vi.fn();
+    let resolveCreate!: (id: string) => void;
+    const onCreateModule = vi.fn(() => new Promise<string | undefined>((r) => (resolveCreate = r)));
+    const props = {
+      button: <span>open</span>,
+      buttonVariant: "border-with-text" as const,
+      getModuleById,
+      moduleIds: ["m1", "m3"],
+      multiple: true as const,
+      onChange,
+      onCreateModule,
+      projectId: "p1",
+    };
+    const { rerender } = render(<ModuleDropdownBase {...props} value={["m1"]} />);
+    openAndCreate("Sprint 2");
+    // the parent applies another selection before the create request returns
+    rerender(<ModuleDropdownBase {...props} value={["m1", "m3"]} />);
+    resolveCreate("m2");
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith(["m1", "m3", "m2"]));
+  });
+
   it("does not change the selection when creation fails", async () => {
     const onChange = vi.fn();
     const onCreateModule = vi.fn().mockResolvedValue(undefined);

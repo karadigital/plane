@@ -83,6 +83,9 @@ export const ModuleDropdownBase = observer(function ModuleDropdownBase(props: TM
   // refs
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  // latest value, so a create that resolves later does not drop selections made meanwhile
+  const valueRef = useRef(value);
+  valueRef.current = value;
   // popper-js refs
   const [referenceElement, setReferenceElement] = useState<HTMLButtonElement | null>(null);
   // store hooks
@@ -105,7 +108,7 @@ export const ModuleDropdownBase = observer(function ModuleDropdownBase(props: TM
     ? async (name: string) => {
         const moduleId = await onCreateModule(name);
         if (!moduleId) return;
-        dropdownOnChange(mergeCreatedModuleValue(value, moduleId, multiple) as string & string[]);
+        dropdownOnChange(mergeCreatedModuleValue(valueRef.current, moduleId, multiple) as string & string[]);
       }
     : undefined;
 
