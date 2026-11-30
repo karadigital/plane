@@ -5,6 +5,7 @@
     "realtime": {
       "mentioned_you": "{actor} vás spomenul(a)",
       "assigned_you": "{actor} vám priradil(a) pracovnú položku",
+      "someone": "Niekto",
       "desktop_title": "Plane",
       "enable_browser_notifications": "Povoliť upozornenia prehliadača",
       "browser_notifications_blocked": "Upozornenia prehliadača sú zablokované v nastaveniach vášho prehliadača",

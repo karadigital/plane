@@ -5,6 +5,7 @@
     "realtime": {
       "mentioned_you": "{actor} đã nhắc đến bạn",
       "assigned_you": "{actor} đã giao một mục công việc cho bạn",
+      "someone": "Ai đó",
       "desktop_title": "Plane",
       "enable_browser_notifications": "Bật thông báo trình duyệt",
       "browser_notifications_blocked": "Thông báo trình duyệt đang bị chặn trong cài đặt trình duyệt của bạn",

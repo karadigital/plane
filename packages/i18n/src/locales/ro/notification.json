@@ -5,6 +5,7 @@
     "realtime": {
       "mentioned_you": "{actor} v-a menționat",
       "assigned_you": "{actor} v-a atribuit o activitate",
+      "someone": "Cineva",
       "desktop_title": "Plane",
       "enable_browser_notifications": "Activați notificările browserului",
       "browser_notifications_blocked": "Notificările browserului sunt blocate în setările browserului dumneavoastră",

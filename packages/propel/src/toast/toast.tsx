@@ -40,6 +40,8 @@ type SetToastProps =
       timeout?: number;
       /** Makes the title and message activatable. The close button and action items keep their own clicks. */
       onClick?: () => void;
+      /** Replaces the type icon inside the same icon bubble. */
+      icon?: React.ReactNode;
     };
 
 type PromiseToastCallback<ToastData> = (data: ToastData) => string;
@@ -147,6 +149,7 @@ function ToastRender({
   const type = toastData.type as TOAST_TYPE;
   const data = TOAST_DATA[type];
   const onClick = toastData.type === TOAST_TYPE.LOADING ? undefined : toastData.onClick;
+  const icon = (toastData.type === TOAST_TYPE.LOADING ? undefined : toastData.icon) ?? data.icon;
   const timeout = toastData.type === TOAST_TYPE.LOADING ? 0 : (toastData.timeout ?? 0);
   const [isHovered, setIsHovered] = React.useState(false);
 
@@ -239,11 +242,11 @@ function ToastRender({
       </BaseToast.Close>
       <div className="flex w-full items-start gap-2 p-4">
         <div className="py-1">
-          {data.icon && (
+          {icon && (
             <div
               className={cn("flex size-4 flex-shrink-0 items-center justify-center rounded-full", data.iconBgClassName)}
             >
-              {data.icon}
+              {icon}
             </div>
           )}
         </div>
@@ -343,6 +346,7 @@ export const setToast = (props: SetToastProps) => {
         actionItems: props.actionItems,
         onClick: props.onClick,
         timeout: props.timeout,
+        icon: props.icon,
       },
     });
   } else {

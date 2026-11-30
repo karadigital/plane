@@ -5,6 +5,7 @@
     "realtime": {
       "mentioned_you": "{actor} 提及了您",
       "assigned_you": "{actor} 指派了一個工作事項給您",
+      "someone": "某人",
       "desktop_title": "Plane",
       "enable_browser_notifications": "啟用瀏覽器通知",
       "browser_notifications_blocked": "瀏覽器設定中已封鎖瀏覽器通知",

@@ -5,6 +5,7 @@
     "realtime": {
       "mentioned_you": "{actor} wspomniał(a) o Panu/Pani",
       "assigned_you": "{actor} przypisał(a) Panu/Pani element pracy",
+      "someone": "Ktoś",
       "desktop_title": "Plane",
       "enable_browser_notifications": "Włącz powiadomienia przeglądarki",
       "browser_notifications_blocked": "Powiadomienia przeglądarki są zablokowane w ustawieniach przeglądarki",

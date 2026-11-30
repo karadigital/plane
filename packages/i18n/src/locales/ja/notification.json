@@ -5,6 +5,7 @@
     "realtime": {
       "mentioned_you": "{actor}さんがあなたをメンションしました",
       "assigned_you": "{actor}さんが作業項目をあなたに割り当てました",
+      "someone": "誰か",
       "desktop_title": "Plane",
       "enable_browser_notifications": "ブラウザー通知を有効にする",
       "browser_notifications_blocked": "ブラウザーの設定でブラウザー通知がブロックされています",

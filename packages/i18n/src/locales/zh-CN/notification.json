@@ -5,6 +5,7 @@
     "realtime": {
       "mentioned_you": "{actor} 提到了您",
       "assigned_you": "{actor} 为您分配了一个工作项",
+      "someone": "某人",
       "desktop_title": "Plane",
       "enable_browser_notifications": "启用浏览器通知",
       "browser_notifications_blocked": "浏览器设置中已阻止浏览器通知",

@@ -5,6 +5,7 @@
     "realtime": {
       "mentioned_you": "{actor} menyebut Anda",
       "assigned_you": "{actor} menugaskan item kerja kepada Anda",
+      "someone": "Seseorang",
       "desktop_title": "Plane",
       "enable_browser_notifications": "Aktifkan notifikasi browser",
       "browser_notifications_blocked": "Notifikasi browser diblokir di pengaturan browser Anda",

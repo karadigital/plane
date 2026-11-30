@@ -26,7 +26,10 @@ vi.mock("@plane/constants", () => ({ LIVE_BASE_URL: "https://live.plane.test", L
 vi.mock("@plane/hooks", () => ({ useLocalStorage: () => ({ storedValue, setValue: vi.fn() }) }));
 vi.mock("@plane/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("@plane/propel/toast", () => ({ setToast: vi.fn(), TOAST_TYPE: { INFO: "info" } }));
-vi.mock("@plane/utils", () => ({ generateWorkItemLink: () => "/acme/browse/KARA-1/" }));
+vi.mock("@plane/utils", () => ({
+  generateWorkItemLink: () => "/acme/browse/KARA-1/",
+  calculateTimeAgo: () => "just now",
+}));
 vi.mock("react-router", () => ({ useNavigate: () => navigate }));
 vi.mock("@/lib/desktop-notification", () => ({ showDesktopNotification: vi.fn() }));
 vi.mock("@/hooks/store/user", () => ({ useUser: () => ({ data: { id: "user-1" } }) }));

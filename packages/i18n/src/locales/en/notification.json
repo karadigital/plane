@@ -5,6 +5,7 @@
     "realtime": {
       "mentioned_you": "{actor} mentioned you",
       "assigned_you": "{actor} assigned a work item to you",
+      "someone": "Someone",
       "desktop_title": "Plane",
       "enable_browser_notifications": "Enable browser notifications",
       "browser_notifications_blocked": "Browser notifications are blocked in your browser settings",

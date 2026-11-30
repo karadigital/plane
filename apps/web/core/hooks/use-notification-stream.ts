@@ -4,14 +4,16 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef } from "react";
+import { createElement, useEffect, useRef } from "react";
+import { AtSign, UserPlus } from "lucide-react";
 import { useNavigate } from "react-router";
 import { LIVE_BASE_PATH, LIVE_BASE_URL } from "@plane/constants";
 import { useLocalStorage } from "@plane/hooks";
 import { useTranslation } from "@plane/i18n";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import type { TRealtimeNotificationEvent } from "@plane/types";
-import { generateWorkItemLink } from "@plane/utils";
+import { calculateTimeAgo, generateWorkItemLink } from "@plane/utils";
+import { getRealtimeToastContent } from "@/components/workspace-notifications/realtime/toast-content";
 import { showDesktopNotification } from "@/lib/desktop-notification";
 import { useWorkspaceNotifications } from "@/hooks/store/notifications";
 import { useUser } from "@/hooks/store/user";
@@ -21,7 +23,7 @@ import { useWorkspace } from "@/hooks/store/use-workspace";
 const SEEN_IDS_LIMIT = 200;
 
 /** Notification toasts sit longer than the 5s default: a queued one must survive the wait. */
-const NOTIFICATION_TOAST_TIMEOUT = 10_000;
+const NOTIFICATION_TOAST_TIMEOUT = 8_000;
 
 /** First delay after the server closes the stream for good. Doubles up to the cap. */
 const RECONNECT_BASE_DELAY_MS = 5_000;
@@ -136,13 +138,7 @@ export const useNotificationStream = () => {
       handlersRef.current.mutateNotifications([event.notification]);
       handlersRef.current.setUnreadNotificationsCount("increment", 1, event.kind === "mention" ? "mentions" : "all");
 
-      const actor = event.notification.triggered_by_details?.display_name ?? "Someone";
-      const issue = event.notification.data?.issue;
-      const title =
-        event.kind === "mention"
-          ? handlersRef.current.t("notification.realtime.mentioned_you", { actor })
-          : handlersRef.current.t("notification.realtime.assigned_you", { actor });
-      const message = issue ? `${issue.identifier}-${issue.sequence_id} ${issue.name ?? ""}`.trim() : undefined;
+      const { title, message, kind } = getRealtimeToastContent(event, handlersRef.current.t, calculateTimeAgo);
 
       if (document.visibilityState === "visible") {
         setToast({
@@ -150,6 +146,7 @@ export const useNotificationStream = () => {
           title,
           message,
           timeout: NOTIFICATION_TOAST_TIMEOUT,
+          icon: createElement(kind === "mention" ? AtSign : UserPlus, { size: 12, className: "text-on-color" }),
           onClick: () => openWorkItem(event),
         });
       } else {

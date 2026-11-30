@@ -5,6 +5,7 @@
     "realtime": {
       "mentioned_you": "{actor} упомянул(а) вас",
       "assigned_you": "{actor} назначил(а) вам рабочий элемент",
+      "someone": "Кто-то",
       "desktop_title": "Plane",
       "enable_browser_notifications": "Включить уведомления браузера",
       "browser_notifications_blocked": "Уведомления браузера заблокированы в настройках вашего браузера",

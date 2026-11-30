@@ -120,3 +120,15 @@ describe("Toast auto-dismiss", () => {
     expect(screen.getByText("All good")).toBeDefined();
   });
 });
+
+describe("Toast custom icon", () => {
+  it("shows a custom icon instead of the type icon", () => {
+    render(<Toast theme="light" />);
+
+    act(() => {
+      setToast({ type: TOAST_TYPE.INFO, title: "t", icon: <span data-testid="custom" /> });
+    });
+
+    expect(screen.getByTestId("custom")).toBeDefined();
+  });
+});
