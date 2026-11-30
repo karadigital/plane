@@ -8,6 +8,7 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { showDesktopNotification } from "@/lib/desktop-notification";
 import { setToast } from "@plane/propel/toast";
+import { FakeBroadcastChannel } from "../utils/fake-broadcast-channel";
 import { FakeEventSource, setVisibility } from "../utils/fake-event-source";
 
 const showVisible = () => {
@@ -65,10 +66,18 @@ const buildEvent = (overrides: Record<string, unknown> = {}, id = "notif-1") => 
   ...overrides,
 });
 
+/** Every notification id the hook told the other tabs it handled. */
+const handledIds = (other: FakeBroadcastChannel) =>
+  other.received
+    .filter((message) => (message as { type: string }).type === "handled")
+    .flatMap((message) => (message as { ids: string[] }).ids);
+
 describe("useNotificationStream", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     FakeEventSource.install();
+    // No BroadcastChannel: a lone tab, which is the behaviour before tabs coordinated.
+    FakeBroadcastChannel.uninstall();
     storedValue = true;
     notifications = Object.fromEntries(
       ["notif-1", "notif-2", "notif-3"].map((id) => [id, { markNotificationAsRead, read_at: undefined }])
@@ -79,6 +88,7 @@ describe("useNotificationStream", () => {
 
   afterEach(() => {
     FakeEventSource.restore();
+    FakeBroadcastChannel.restore();
     vi.useRealTimers();
   });
 
@@ -149,17 +159,6 @@ describe("useNotificationStream", () => {
 
     expect(setToast).toHaveBeenCalledTimes(1);
     expect(setToast).toHaveBeenCalledWith(expect.objectContaining({ title: "notification.realtime.summary_title" }));
-  });
-
-  it("skips the toast on return when the notification was read meanwhile", () => {
-    setVisibility("hidden");
-    renderHook(() => useNotificationStream());
-
-    act(() => FakeEventSource.last().emitNotification(buildEvent()));
-    notifications["notif-1"].read_at = "2026-11-30T10:00:00Z";
-    act(() => showVisible());
-
-    expect(setToast).not.toHaveBeenCalled();
   });
 
   it("replaces the desktop notification with a summary during a burst", () => {
@@ -308,5 +307,131 @@ describe("useNotificationStream", () => {
     renderHook(() => useNotificationStream()).unmount();
 
     expect(FakeEventSource.last().closed).toBe(true);
+  });
+
+  describe("with other tabs open", () => {
+    const CHANNEL = "plane-realtime-notifications";
+
+    /** The other tab, talking over the shared channel. */
+    const sibling = () => new FakeBroadcastChannel(CHANNEL);
+
+    const announce = (other: FakeBroadcastChannel, overrides: Record<string, unknown> = {}) =>
+      other.send({
+        type: "presence",
+        tabId: "tab-a",
+        workspaceId: WORKSPACE_ID,
+        visible: true,
+        at: Date.now(),
+        ...overrides,
+      });
+
+    beforeEach(() => {
+      FakeBroadcastChannel.install();
+    });
+
+    it("leaves a hidden tab silent while a sibling of the same workspace is visible", () => {
+      setVisibility("hidden");
+      renderHook(() => useNotificationStream());
+      announce(sibling());
+
+      act(() => FakeEventSource.last().emitNotification(buildEvent()));
+      expect(mutateNotifications).toHaveBeenCalledTimes(1);
+      expect(setUnreadNotificationsCount).toHaveBeenCalledWith("increment", 1, "mentions");
+      expect(showDesktopNotification).not.toHaveBeenCalled();
+
+      act(() => showVisible());
+      expect(setToast).not.toHaveBeenCalled();
+    });
+
+    it("still notifies when the visible sibling shows another workspace", () => {
+      setVisibility("hidden");
+      renderHook(() => useNotificationStream());
+      announce(sibling(), { workspaceId: "ws-2" });
+
+      act(() => FakeEventSource.last().emitNotification(buildEvent()));
+
+      expect(showDesktopNotification).toHaveBeenCalledTimes(1);
+    });
+
+    it("still notifies when the visible sibling has gone quiet", () => {
+      setVisibility("hidden");
+      renderHook(() => useNotificationStream());
+      announce(sibling(), { at: Date.now() - 60_000 });
+
+      act(() => FakeEventSource.last().emitNotification(buildEvent()));
+
+      expect(showDesktopNotification).toHaveBeenCalledTimes(1);
+    });
+
+    it("skips the queued toast on return when a sibling handled it", () => {
+      setVisibility("hidden");
+      renderHook(() => useNotificationStream());
+      const other = sibling();
+
+      act(() => FakeEventSource.last().emitNotification(buildEvent()));
+      act(() => other.send({ type: "handled", ids: ["notif-1"] }));
+      act(() => showVisible());
+
+      expect(setToast).not.toHaveBeenCalled();
+    });
+
+    it("skips the queued toast when a sibling handled it before it arrived here", () => {
+      setVisibility("hidden");
+      renderHook(() => useNotificationStream());
+      const other = sibling();
+
+      act(() => other.send({ type: "handled", ids: ["notif-1"] }));
+      act(() => FakeEventSource.last().emitNotification(buildEvent()));
+      act(() => showVisible());
+
+      expect(setToast).not.toHaveBeenCalled();
+    });
+
+    it("tells the other tabs when it shows a live toast", () => {
+      renderHook(() => useNotificationStream());
+      const other = sibling();
+
+      act(() => FakeEventSource.last().emitNotification(buildEvent()));
+
+      expect(handledIds(other)).toEqual(["notif-1"]);
+    });
+
+    it("tells the other tabs which queued events its return toast covered", () => {
+      setVisibility("hidden");
+      renderHook(() => useNotificationStream());
+      const other = sibling();
+      act(() => {
+        FakeEventSource.last().emitNotification(buildEvent({}, "notif-1"));
+        FakeEventSource.last().emitNotification(buildEvent({}, "notif-2"));
+      });
+
+      act(() => showVisible());
+
+      expect(handledIds(other)).toEqual(["notif-1", "notif-2"]);
+    });
+
+    it("tells the other tabs when a desktop notification is clicked", () => {
+      setVisibility("hidden");
+      renderHook(() => useNotificationStream());
+      const other = sibling();
+      act(() => {
+        FakeEventSource.last().emitNotification(buildEvent({}, "notif-1"));
+        FakeEventSource.last().emitNotification(buildEvent({}, "notif-2"));
+      });
+
+      const { onClick } = vi.mocked(showDesktopNotification).mock.calls[1][0];
+      act(() => onClick?.());
+
+      expect(handledIds(other)).toEqual(["notif-1", "notif-2"]);
+    });
+
+    it("closes the channel when the component unmounts", () => {
+      const { unmount } = renderHook(() => useNotificationStream());
+      const own = FakeBroadcastChannel.instances[0];
+
+      unmount();
+
+      expect(own.closed).toBe(true);
+    });
   });
 });

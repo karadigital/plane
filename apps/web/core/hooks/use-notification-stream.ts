@@ -16,9 +16,11 @@ import { calculateTimeAgo, generateWorkItemLink } from "@plane/utils";
 import {
   DESKTOP_TAG,
   createDeliveryState,
+  dropHandled,
   flushOnVisible,
   queueHiddenEvent,
 } from "@/components/workspace-notifications/realtime/delivery";
+import { createTabSync } from "@/components/workspace-notifications/realtime/tab-sync";
 import { getRealtimeToastContent } from "@/components/workspace-notifications/realtime/toast-content";
 import { showDesktopNotification } from "@/lib/desktop-notification";
 import { useWorkspaceNotifications } from "@/hooks/store/notifications";
@@ -98,6 +100,14 @@ export const useNotificationStream = () => {
     let disposed = false;
     // Per effect run, so a workspace switch starts with an empty queue.
     let deliveryState = createDeliveryState();
+    // Other tabs of this browser: one on screen covers every event, and anything one of
+    // them showed or opened must not come back as a toast here.
+    const tabSync = createTabSync({
+      workspaceId,
+      onHandled: (ids) => {
+        deliveryState = dropHandled(deliveryState, ids);
+      },
+    });
 
     const openWorkItem = async (event: TRealtimeNotificationEvent) => {
       const { notification } = event;
@@ -125,6 +135,7 @@ export const useNotificationStream = () => {
     // Acting on a native notification covers everything queued while hidden, so the
     // toast on return would only repeat it.
     const dropQueuedToasts = () => {
+      tabSync.announceHandled(deliveryState.pending.map((item) => item.id));
       deliveryState = createDeliveryState();
     };
 
@@ -138,24 +149,35 @@ export const useNotificationStream = () => {
         message,
         timeout: NOTIFICATION_TOAST_TIMEOUT,
         icon: createElement(kind === "mention" ? AtSign : UserPlus, { size: 12, className: "text-on-color" }),
-        onClick: () => openWorkItem(event),
+        onClick: () => {
+          tabSync.announceHandled([event.notification.id]);
+          return openWorkItem(event);
+        },
       });
     };
 
     const handleVisibilityChange = () => {
       if (document.visibilityState !== "visible") return;
-      const result = flushOnVisible(deliveryState, (id) => !handlersRef.current.notifications[id]?.read_at);
+      const result = flushOnVisible(
+        deliveryState,
+        (id) => !handlersRef.current.notifications[id]?.read_at && !tabSync.wasHandledElsewhere(id)
+      );
       deliveryState = result.state;
       if (!result.toast) return;
+      tabSync.announceHandled(result.ids);
       if (result.toast.mode === "single") {
         showToast(result.toast.event);
         return;
       }
+      const ids = result.ids;
       setToast({
         type: TOAST_TYPE.INFO,
         title: handlersRef.current.t("notification.realtime.summary_title", { count: result.toast.count }),
         timeout: NOTIFICATION_TOAST_TIMEOUT,
-        onClick: openNotificationsPage,
+        onClick: () => {
+          tabSync.announceHandled(ids);
+          openNotificationsPage();
+        },
       });
     };
 
@@ -185,8 +207,13 @@ export const useNotificationStream = () => {
 
       if (document.visibilityState === "visible") {
         showToast(event);
+        tabSync.announceHandled([notificationId]);
         return;
       }
+
+      // A tab of this workspace is on screen and shows the toast there (AC8): no desktop
+      // notification here, and nothing to repeat when this tab is focused.
+      if (tabSync.hasVisibleSibling()) return;
 
       const queued = queueHiddenEvent(deliveryState, event);
       deliveryState = queued.state;
@@ -273,6 +300,7 @@ export const useNotificationStream = () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       if (reconnectTimer) clearTimeout(reconnectTimer);
       closeSource();
+      tabSync.close();
     };
   }, [userId, workspaceId, workspaceSlug, isEnabled]);
 };

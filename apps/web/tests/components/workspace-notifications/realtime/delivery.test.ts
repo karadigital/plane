@@ -9,6 +9,7 @@ import type { TRealtimeNotificationEvent } from "@plane/types";
 import {
   DESKTOP_TAG,
   createDeliveryState,
+  dropHandled,
   flushOnVisible,
   queueHiddenEvent,
 } from "@/components/workspace-notifications/realtime/delivery";
@@ -94,5 +95,22 @@ describe("delivery", () => {
 
   it("returns null for an empty queue", () => {
     expect(flushOnVisible(createDeliveryState(), () => true).toast).toBeNull();
+  });
+
+  it("reports which ids the flushed toast covers", () => {
+    const { state } = queueAll(["a", "b", "c"]);
+    expect(flushOnVisible(state, (id) => id !== "b").ids).toEqual(["a", "c"]);
+  });
+
+  it("drops events another tab already handled", () => {
+    const { state } = queueAll(["a", "b", "c"]);
+    expect(dropHandled(state, ["a", "c", "zzz"]).pending.map((item) => item.id)).toEqual(["b"]);
+  });
+
+  it("keeps the queue when none of the handled ids are in it", () => {
+    const { state } = queueAll(["a"]);
+    const result = dropHandled(state, ["zzz"]);
+    expect(result.pending.map((item) => item.id)).toEqual(["a"]);
+    expect(state.pending).toHaveLength(1);
   });
 });

@@ -36,14 +36,23 @@ export const queueHiddenEvent = (
   return { state: { pending }, desktop };
 };
 
-/** Tab visible again: what toast to show, given which ids are still unread. Always returns an empty queue. */
+/**
+ * Tab visible again: what toast to show, given which ids are still unread, and the ids that
+ * toast covers. Always returns an empty queue.
+ */
 export const flushOnVisible = (
   state: TDeliveryState,
   isUnread: (id: string) => boolean
-): { state: TDeliveryState; toast: TToastDelivery } => {
+): { state: TDeliveryState; toast: TToastDelivery; ids: string[] } => {
   const unread = state.pending.filter((item) => isUnread(item.id));
   let toast: TToastDelivery = null;
   if (unread.length === 1) toast = { mode: "single", event: unread[0].event };
   else if (unread.length > 1) toast = { mode: "summary", count: unread.length };
-  return { state: createDeliveryState(), toast };
+  return { state: createDeliveryState(), toast, ids: unread.map((item) => item.id) };
+};
+
+/** Another tab already showed or opened these, so the toast on return would repeat it. */
+export const dropHandled = (state: TDeliveryState, ids: readonly string[]): TDeliveryState => {
+  const handled = new Set(ids);
+  return { pending: state.pending.filter((item) => !handled.has(item.id)) };
 };
