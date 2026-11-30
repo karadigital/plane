@@ -287,6 +287,13 @@
         "duration": "Durasi harus antara 1 menit dan 24 jam",
         "generic": "Gagal mencatat waktu. Silakan coba lagi."
       }
+    },
+    "branch": {
+      "label": "Buat branch",
+      "copy_name": "Salin nama branch",
+      "copy_command": "Salin perintah git checkout",
+      "name_copied": "Nama branch disalin",
+      "command_copied": "Perintah git disalin"
     }
   },
   "sub_work_item": {

@@ -287,6 +287,13 @@
         "duration": "Trvanie musí byť medzi 1 minútou a 24 hodinami",
         "generic": "Čas sa nepodarilo zaznamenať. Skúste to prosím znova."
       }
+    },
+    "branch": {
+      "label": "Vytvoriť vetvu",
+      "copy_name": "Kopírovať názov vetvy",
+      "copy_command": "Kopírovať príkaz git checkout",
+      "name_copied": "Názov vetvy skopírovaný",
+      "command_copied": "Príkaz git skopírovaný"
     }
   },
   "sub_work_item": {

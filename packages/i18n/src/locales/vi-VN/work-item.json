@@ -287,6 +287,13 @@
         "duration": "Thời lượng phải từ 1 phút đến 24 giờ",
         "generic": "Không thể ghi thời gian. Vui lòng thử lại."
       }
+    },
+    "branch": {
+      "label": "Tạo nhánh",
+      "copy_name": "Sao chép tên nhánh",
+      "copy_command": "Sao chép lệnh git checkout",
+      "name_copied": "Đã sao chép tên nhánh",
+      "command_copied": "Đã sao chép lệnh git"
     }
   },
   "sub_work_item": {

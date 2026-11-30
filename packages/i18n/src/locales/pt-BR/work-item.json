@@ -287,6 +287,13 @@
         "duration": "A duração deve estar entre 1 minuto e 24 horas",
         "generic": "Não foi possível registrar o tempo. Tente novamente."
       }
+    },
+    "branch": {
+      "label": "Criar branch",
+      "copy_name": "Copiar nome da branch",
+      "copy_command": "Copiar comando git checkout",
+      "name_copied": "Nome da branch copiado",
+      "command_copied": "Comando git copiado"
     }
   },
   "sub_work_item": {

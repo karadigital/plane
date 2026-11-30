@@ -287,6 +287,13 @@
         "duration": "时长必须在 1 分钟到 24 小时之间",
         "generic": "无法记录时间。请重试。"
       }
+    },
+    "branch": {
+      "label": "创建分支",
+      "copy_name": "复制分支名称",
+      "copy_command": "复制 git checkout 命令",
+      "name_copied": "已复制分支名称",
+      "command_copied": "已复制 git 命令"
     }
   },
   "sub_work_item": {
