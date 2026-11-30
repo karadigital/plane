@@ -2,6 +2,17 @@
   "notification": {
     "label": "Caixa de entrada",
     "page_label": "{workspace} - Caixa de entrada",
+    "realtime": {
+      "mentioned_you": "{actor} mencionou você",
+      "assigned_you": "{actor} atribuiu um item de trabalho a você",
+      "someone": "Alguém",
+      "desktop_title": "Plane",
+      "summary_title": "{count, plural, one {# nova notificação} many {# de novas notificações} other {# novas notificações}}",
+      "enable_browser_notifications": "Ativar notificações do navegador",
+      "browser_notifications_blocked": "As notificações do navegador estão bloqueadas nas configurações do seu navegador",
+      "turn_off": "Desativar pop-ups de notificação",
+      "turn_on": "Ativar pop-ups de notificação"
+    },
     "options": {
       "mark_all_as_read": "Marcar tudo como lido",
       "mark_read": "Marcar como lido",

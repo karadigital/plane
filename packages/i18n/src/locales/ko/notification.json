@@ -2,6 +2,17 @@
   "notification": {
     "label": "받은 편지함",
     "page_label": "{workspace} - 받은 편지함",
+    "realtime": {
+      "mentioned_you": "{actor}님이 회원님을 멘션했습니다",
+      "assigned_you": "{actor}님이 회원님에게 작업 항목을 할당했습니다",
+      "someone": "누군가",
+      "desktop_title": "Plane",
+      "summary_title": "{count, plural, one {새 알림 #개} other {새 알림 #개}}",
+      "enable_browser_notifications": "브라우저 알림 사용",
+      "browser_notifications_blocked": "브라우저 설정에서 브라우저 알림이 차단되어 있습니다",
+      "turn_off": "알림 팝업 끄기",
+      "turn_on": "알림 팝업 켜기"
+    },
     "options": {
       "mark_all_as_read": "모두 읽음으로 표시",
       "mark_read": "읽음으로 표시",

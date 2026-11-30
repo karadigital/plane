@@ -2,6 +2,17 @@
   "notification": {
     "label": "Bandeja de entrada",
     "page_label": "{workspace} - Bandeja de entrada",
+    "realtime": {
+      "mentioned_you": "{actor} le mencionó",
+      "assigned_you": "{actor} le asignó un elemento de trabajo",
+      "someone": "Alguien",
+      "desktop_title": "Plane",
+      "summary_title": "{count, plural, one {# notificación nueva} other {# notificaciones nuevas}}",
+      "enable_browser_notifications": "Activar las notificaciones del navegador",
+      "browser_notifications_blocked": "Las notificaciones del navegador están bloqueadas en la configuración de su navegador",
+      "turn_off": "Desactivar las ventanas emergentes de notificaciones",
+      "turn_on": "Activar las ventanas emergentes de notificaciones"
+    },
     "options": {
       "mark_all_as_read": "Marcar todo como leído",
       "mark_read": "Marcar como leído",

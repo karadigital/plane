@@ -2,6 +2,17 @@
   "notification": {
     "label": "收件箱",
     "page_label": "{workspace} - 收件箱",
+    "realtime": {
+      "mentioned_you": "{actor} 提到了您",
+      "assigned_you": "{actor} 为您分配了一个工作项",
+      "someone": "某人",
+      "desktop_title": "Plane",
+      "summary_title": "{count, plural, one {# 条新通知} other {# 条新通知}}",
+      "enable_browser_notifications": "启用浏览器通知",
+      "browser_notifications_blocked": "浏览器设置中已阻止浏览器通知",
+      "turn_off": "关闭通知弹窗",
+      "turn_on": "开启通知弹窗"
+    },
     "options": {
       "mark_all_as_read": "全部标记为已读",
       "mark_read": "标记为已读",
