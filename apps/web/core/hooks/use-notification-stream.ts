@@ -122,6 +122,12 @@ export const useNotificationStream = () => {
       handlersRef.current.getUnreadNotificationsCount(workspaceSlug).catch(() => undefined);
     };
 
+    // Acting on a native notification covers everything queued while hidden, so the
+    // toast on return would only repeat it.
+    const dropQueuedToasts = () => {
+      deliveryState = createDeliveryState();
+    };
+
     const openNotificationsPage = () => handlersRef.current.navigate(`/${workspaceSlug}/notifications/`);
 
     const showToast = (event: TRealtimeNotificationEvent) => {
@@ -191,7 +197,10 @@ export const useNotificationStream = () => {
           title,
           body: message,
           tag: DESKTOP_TAG,
-          onClick: () => openWorkItem(singleEvent),
+          onClick: () => {
+            dropQueuedToasts();
+            return openWorkItem(singleEvent);
+          },
         });
       } else {
         const { message } = getRealtimeToastContent(queued.desktop.latest, handlersRef.current.t, calculateTimeAgo);
@@ -199,7 +208,10 @@ export const useNotificationStream = () => {
           title: handlersRef.current.t("notification.realtime.summary_title", { count: queued.desktop.count }),
           body: message,
           tag: DESKTOP_TAG,
-          onClick: openNotificationsPage,
+          onClick: () => {
+            dropQueuedToasts();
+            openNotificationsPage();
+          },
         });
       }
     };

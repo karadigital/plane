@@ -177,6 +177,62 @@ describe("useNotificationStream", () => {
     );
   });
 
+  it("opens the notifications page from the summary desktop notification", () => {
+    setVisibility("hidden");
+    renderHook(() => useNotificationStream());
+    act(() => {
+      FakeEventSource.last().emitNotification(buildEvent({}, "notif-1"));
+      FakeEventSource.last().emitNotification(buildEvent({}, "notif-2"));
+    });
+
+    const { onClick } = vi.mocked(showDesktopNotification).mock.calls[1][0];
+    act(() => onClick?.());
+
+    expect(navigate).toHaveBeenCalledWith(`/${WORKSPACE_SLUG}/notifications/`);
+  });
+
+  it("opens the notifications page from the summary toast", () => {
+    setVisibility("hidden");
+    renderHook(() => useNotificationStream());
+    act(() => {
+      FakeEventSource.last().emitNotification(buildEvent({}, "notif-1"));
+      FakeEventSource.last().emitNotification(buildEvent({}, "notif-2"));
+    });
+    act(() => showVisible());
+
+    const { onClick } = vi.mocked(setToast).mock.calls[0][0] as { onClick?: () => void };
+    act(() => onClick?.());
+
+    expect(navigate).toHaveBeenCalledWith(`/${WORKSPACE_SLUG}/notifications/`);
+  });
+
+  it("shows no toast on return after a single desktop notification was clicked", async () => {
+    setVisibility("hidden");
+    renderHook(() => useNotificationStream());
+    act(() => FakeEventSource.last().emitNotification(buildEvent()));
+
+    const { onClick } = vi.mocked(showDesktopNotification).mock.calls[0][0];
+    await act(async () => onClick?.());
+    act(() => showVisible());
+
+    expect(setToast).not.toHaveBeenCalled();
+  });
+
+  it("shows no toast on return after a summary desktop notification was clicked", () => {
+    setVisibility("hidden");
+    renderHook(() => useNotificationStream());
+    act(() => {
+      FakeEventSource.last().emitNotification(buildEvent({}, "notif-1"));
+      FakeEventSource.last().emitNotification(buildEvent({}, "notif-2"));
+    });
+
+    const { onClick } = vi.mocked(showDesktopNotification).mock.calls[1][0];
+    act(() => onClick?.());
+    act(() => showVisible());
+
+    expect(setToast).not.toHaveBeenCalled();
+  });
+
   it("drops an event meant for another workspace", () => {
     renderHook(() => useNotificationStream());
 
