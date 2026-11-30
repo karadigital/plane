@@ -89,14 +89,14 @@
     "@storybook/addon-designs": "catalog:",
     "@storybook/addon-docs": "catalog:",
     "@storybook/react-vite": "catalog:",
-    "@testing-library/dom": "^10.4.0",
-    "@testing-library/react": "^16.3.2",
+    "@testing-library/dom": "catalog:",
+    "@testing-library/react": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "jsdom": "^26.1.0",
+    "jsdom": "catalog:",
     "storybook": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
-    "vitest": "^4.0.15"
+    "vitest": "catalog:"
   }
 }
