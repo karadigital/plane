@@ -1,0 +1,447 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+# Python imports
+from functools import cached_property
+
+# Django imports
+from django.db import transaction
+from django.db.models import Exists, OuterRef, Prefetch, Q
+from django.utils import timezone
+
+# Third party imports
+from rest_framework import status
+from rest_framework.response import Response
+from drf_spectacular.utils import extend_schema, OpenApiResponse, OpenApiRequest
+
+# Module imports
+from plane.api.serializers import PageAPISerializer
+from plane.app.permissions import ProjectEntityPermission, ROLE
+from plane.app.views.page.base import unarchive_archive_page_and_descendants
+from plane.bgtasks.page_transaction_task import page_transaction
+from plane.db.models import (
+    Page,
+    Project,
+    ProjectMember,
+    ProjectPage,
+    UserFavorite,
+    UserRecentVisit,
+)
+from plane.utils.openapi import (
+    WORKSPACE_SLUG_PARAMETER,
+    PROJECT_ID_PARAMETER,
+    CURSOR_PARAMETER,
+    PER_PAGE_PARAMETER,
+    FIELDS_PARAMETER,
+    EXPAND_PARAMETER,
+    UNAUTHORIZED_RESPONSE,
+    FORBIDDEN_RESPONSE,
+    NOT_FOUND_RESPONSE,
+    INVALID_REQUEST_RESPONSE,
+    EXTERNAL_ID_EXISTS_RESPONSE,
+    DELETED_RESPONSE,
+    ARCHIVED_RESPONSE,
+    UNARCHIVED_RESPONSE,
+    create_paginated_response,
+)
+
+from .base import BaseAPIView
+
+
+PAGE_NOT_FOUND = {"error": "Page not found"}
+
+
+class PageScope:
+    """
+    Resolves one page scope and enforces its visibility and role rules.
+
+    Project scope (``project_id`` given): pages linked to the project through a
+    ``ProjectPage`` row; roles come from the active ``ProjectMember`` row.
+
+    Workspace scope (``project_id`` is None) is not implemented yet: there the
+    pages are ``is_global=True`` with no ``ProjectPage`` row and roles come from
+    ``WorkspaceMember``.
+    """
+
+    def __init__(self, request, slug, project_id=None):
+        self.request = request
+        self.user = request.user
+        self.slug = slug
+        self.project_id = project_id
+        if project_id is None:
+            raise NotImplementedError("Workspace page scope is not implemented yet")
+        self.project = Project.objects.get(pk=project_id, workspace__slug=slug)
+        self.workspace_id = self.project.workspace_id
+
+    @cached_property
+    def role(self):
+        """Role of the requesting user in the scope, or None when not an active member."""
+        return (
+            ProjectMember.objects.filter(
+                workspace__slug=self.slug,
+                project_id=self.project_id,
+                member=self.user,
+                is_active=True,
+            )
+            .values_list("role", flat=True)
+            .first()
+        )
+
+    def queryset(self):
+        """Visible, non-deleted pages of the scope (archived pages included)."""
+        if self.role is None:
+            return Page.objects.none()
+
+        queryset = (
+            Page.objects.filter(workspace__slug=self.slug)
+            .filter(Exists(ProjectPage.objects.filter(page_id=OuterRef("pk"), project_id=self.project_id)))
+            # Private pages are visible to their owner only
+            .filter(Q(owned_by=self.user) | Q(access=Page.PUBLIC_ACCESS))
+        )
+        if self.role == ROLE.GUEST.value and not self.project.guest_view_all_features:
+            queryset = queryset.filter(owned_by=self.user)
+
+        return queryset.prefetch_related(
+            Prefetch(
+                "project_pages",
+                queryset=ProjectPage.objects.all(),
+                to_attr="active_project_pages",
+            )
+        ).order_by("-created_at", "id")
+
+    def can_write(self):
+        return self.role in (ROLE.ADMIN.value, ROLE.MEMBER.value)
+
+    def is_admin(self):
+        return self.role == ROLE.ADMIN.value
+
+    def can_manage(self, page):
+        """Archive, unarchive and delete: the owner or a scope admin, who must be able to write."""
+        return self.can_write() and (page.owned_by_id == self.user.id or self.is_admin())
+
+    def attach(self, page):
+        """Link a newly created page to the scope."""
+        ProjectPage.objects.create(
+            workspace_id=self.workspace_id,
+            project_id=self.project_id,
+            page_id=page.id,
+        )
+
+    def get_page(self, page_id):
+        return self.queryset().filter(pk=page_id).first()
+
+
+def _forbidden():
+    return Response(
+        {"error": "You don't have the required permissions."},
+        status=status.HTTP_403_FORBIDDEN,
+    )
+
+
+def _collection_requested(data):
+    return data.get("collection_id") is not None
+
+
+def create_page(scope, data):
+    if not scope.can_write():
+        return _forbidden()
+
+    if _collection_requested(data):
+        return Response({"error": "Collections are not supported"}, status=status.HTTP_400_BAD_REQUEST)
+
+    serializer = PageAPISerializer(data=data)
+    if not serializer.is_valid():
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    parent_id = serializer.validated_data.get("parent_id")
+    if parent_id and not scope.queryset().filter(pk=parent_id).exists():
+        return Response({"error": "Parent page not found"}, status=status.HTTP_400_BAD_REQUEST)
+
+    external_id = serializer.validated_data.get("external_id")
+    external_source = serializer.validated_data.get("external_source")
+    if external_id and external_source:
+        existing = Page.objects.filter(
+            workspace__slug=scope.slug,
+            external_id=external_id,
+            external_source=external_source,
+        ).first()
+        if existing is not None:
+            return Response(
+                {
+                    "error": "Page with the same external id and external source already exists",
+                    "id": str(existing.id),
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+    with transaction.atomic():
+        page = serializer.save(workspace_id=scope.workspace_id, owned_by_id=scope.user.id)
+        scope.attach(page)
+
+    page_transaction.delay(
+        new_description_html=page.description_html,
+        old_description_html=None,
+        page_id=str(page.id),
+    )
+    return Response(PageAPISerializer(scope.get_page(page.id)).data, status=status.HTTP_201_CREATED)
+
+
+def update_page(scope, page_id, data):
+    page = scope.get_page(page_id)
+    if page is None:
+        return Response(PAGE_NOT_FOUND, status=status.HTTP_404_NOT_FOUND)
+    if not scope.can_write():
+        return _forbidden()
+    if page.is_locked:
+        return Response({"error": "Page is locked"}, status=status.HTTP_400_BAD_REQUEST)
+    if page.archived_at is not None:
+        return Response({"error": "Archived page cannot be updated"}, status=status.HTTP_400_BAD_REQUEST)
+    if _collection_requested(data):
+        return Response({"error": "Collections are not supported"}, status=status.HTTP_400_BAD_REQUEST)
+
+    serializer = PageAPISerializer(page, data=data, partial=True)
+    if not serializer.is_valid():
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    # Only the owner may change the access of a page, as in the web app
+    new_access = serializer.validated_data.get("access", page.access)
+    if new_access != page.access and page.owned_by_id != scope.user.id:
+        return Response(
+            {"error": "Access cannot be updated since this page is owned by someone else"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    old_description_html = page.description_html
+    new_description_html = serializer.validated_data.get("description_html", old_description_html)
+    html_changed = new_description_html != old_description_html
+
+    extra = {}
+    if html_changed:
+        # Drop the editor document so the live server rebuilds it from the HTML
+        extra = {"description_binary": None, "description_json": {}}
+    page = serializer.save(**extra)
+
+    if html_changed:
+        page_transaction.delay(
+            new_description_html=new_description_html,
+            old_description_html=old_description_html,
+            page_id=str(page.id),
+        )
+    return Response(PageAPISerializer(scope.get_page(page.id)).data, status=status.HTTP_200_OK)
+
+
+def archive_page(scope, page_id):
+    page = scope.get_page(page_id)
+    if page is None:
+        return Response(PAGE_NOT_FOUND, status=status.HTTP_404_NOT_FOUND)
+    if not scope.can_manage(page):
+        return Response(
+            {"error": "Only the owner or admin can archive the page"},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    with transaction.atomic():
+        UserFavorite.objects.filter(
+            workspace__slug=scope.slug,
+            entity_type="page",
+            entity_identifier=page.id,
+        ).delete()
+        unarchive_archive_page_and_descendants(page.id, timezone.now().date())
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def unarchive_page(scope, page_id):
+    page = scope.get_page(page_id)
+    if page is None:
+        return Response(PAGE_NOT_FOUND, status=status.HTTP_404_NOT_FOUND)
+    if not scope.can_manage(page):
+        return Response(
+            {"error": "Only the owner or admin can unarchive the page"},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    with transaction.atomic():
+        # An archived parent would leave the restored page hidden in the tree
+        if page.parent_id and page.parent.archived_at:
+            page.parent = None
+            page.save(update_fields=["parent"])
+        unarchive_archive_page_and_descendants(page.id, None)
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def delete_page(scope, page_id):
+    page = scope.get_page(page_id)
+    if page is None:
+        return Response(PAGE_NOT_FOUND, status=status.HTTP_404_NOT_FOUND)
+    if page.archived_at is None:
+        return Response(
+            {"error": "The page should be archived before deleting"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    if not scope.can_manage(page):
+        return Response(
+            {"error": "Only admin or owner can delete the page"},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    with transaction.atomic():
+        Page.objects.filter(parent_id=page.id).update(parent=None)
+        page.delete()
+        UserFavorite.objects.filter(
+            workspace__slug=scope.slug,
+            entity_type="page",
+            entity_identifier=page.id,
+        ).delete()
+        UserRecentVisit.objects.filter(
+            workspace__slug=scope.slug,
+            entity_name="page",
+            entity_identifier=page.id,
+        ).delete(soft=False)
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+PROJECT_PAGE_PARAMETERS = [WORKSPACE_SLUG_PARAMETER, PROJECT_ID_PARAMETER]
+PAGE_COMMON_RESPONSES = {
+    401: UNAUTHORIZED_RESPONSE,
+    403: FORBIDDEN_RESPONSE,
+    404: NOT_FOUND_RESPONSE,
+}
+
+
+class ProjectPageListCreateAPIEndpoint(BaseAPIView):
+    """Project Page List and Create Endpoint"""
+
+    serializer_class = PageAPISerializer
+    model = Page
+    permission_classes = [ProjectEntityPermission]
+
+    @extend_schema(
+        operation_id="list_project_pages",
+        summary="List project pages",
+        description="List the non-archived pages of a project visible to the user, nested pages included.",
+        tags=["Pages"],
+        parameters=[*PROJECT_PAGE_PARAMETERS, CURSOR_PARAMETER, PER_PAGE_PARAMETER, FIELDS_PARAMETER, EXPAND_PARAMETER],
+        responses={
+            200: create_paginated_response(
+                PageAPISerializer,
+                "PaginatedPageResponse",
+                "Paginated list of pages",
+                "Paginated Pages",
+            ),
+            **PAGE_COMMON_RESPONSES,
+        },
+    )
+    def get(self, request, slug, project_id):
+        scope = PageScope(request, slug, project_id)
+        return self.paginate(
+            request=request,
+            queryset=scope.queryset().filter(archived_at__isnull=True),
+            on_results=lambda pages: PageAPISerializer(pages, many=True, fields=self.fields, expand=self.expand).data,
+        )
+
+    @extend_schema(
+        operation_id="create_project_page",
+        summary="Create project page",
+        description="Create a page in a project from HTML content.",
+        tags=["Pages"],
+        parameters=PROJECT_PAGE_PARAMETERS,
+        request=OpenApiRequest(request=PageAPISerializer),
+        responses={
+            201: OpenApiResponse(description="Page created", response=PageAPISerializer),
+            400: INVALID_REQUEST_RESPONSE,
+            409: EXTERNAL_ID_EXISTS_RESPONSE,
+            **PAGE_COMMON_RESPONSES,
+        },
+    )
+    def post(self, request, slug, project_id):
+        return create_page(PageScope(request, slug, project_id), request.data)
+
+
+class ProjectPageDetailAPIEndpoint(BaseAPIView):
+    """Project Page Detail Endpoint"""
+
+    serializer_class = PageAPISerializer
+    model = Page
+    permission_classes = [ProjectEntityPermission]
+
+    @extend_schema(
+        operation_id="retrieve_project_page",
+        summary="Retrieve project page",
+        description="Retrieve a project page, including its HTML content.",
+        tags=["Pages"],
+        parameters=PROJECT_PAGE_PARAMETERS,
+        responses={
+            200: OpenApiResponse(description="Page", response=PageAPISerializer),
+            **PAGE_COMMON_RESPONSES,
+        },
+    )
+    def get(self, request, slug, project_id, page_id):
+        page = PageScope(request, slug, project_id).get_page(page_id)
+        if page is None:
+            return Response(PAGE_NOT_FOUND, status=status.HTTP_404_NOT_FOUND)
+        return Response(
+            PageAPISerializer(page, fields=self.fields, expand=self.expand).data,
+            status=status.HTTP_200_OK,
+        )
+
+    @extend_schema(
+        operation_id="update_project_page",
+        summary="Update project page",
+        description="Update the fields sent; the others are left unchanged. Locked or archived pages are refused.",
+        tags=["Pages"],
+        parameters=PROJECT_PAGE_PARAMETERS,
+        request=OpenApiRequest(request=PageAPISerializer),
+        responses={
+            200: OpenApiResponse(description="Page updated", response=PageAPISerializer),
+            400: INVALID_REQUEST_RESPONSE,
+            **PAGE_COMMON_RESPONSES,
+        },
+    )
+    def put(self, request, slug, project_id, page_id):
+        return update_page(PageScope(request, slug, project_id), page_id, request.data)
+
+    @extend_schema(
+        operation_id="delete_project_page",
+        summary="Delete project page",
+        description="Delete an archived project page. Only the owner or a project admin can delete it.",
+        tags=["Pages"],
+        parameters=PROJECT_PAGE_PARAMETERS,
+        responses={
+            204: DELETED_RESPONSE,
+            400: INVALID_REQUEST_RESPONSE,
+            **PAGE_COMMON_RESPONSES,
+        },
+    )
+    def delete(self, request, slug, project_id, page_id):
+        return delete_page(PageScope(request, slug, project_id), page_id)
+
+
+class ProjectPageArchiveAPIEndpoint(BaseAPIView):
+    """Project Page Archive and Unarchive Endpoint"""
+
+    model = Page
+    permission_classes = [ProjectEntityPermission]
+
+    @extend_schema(
+        operation_id="archive_project_page",
+        summary="Archive project page",
+        description="Archive a project page and its descendants. Only the owner or a project admin can archive.",
+        tags=["Pages"],
+        parameters=PROJECT_PAGE_PARAMETERS,
+        request=None,
+        responses={204: ARCHIVED_RESPONSE, **PAGE_COMMON_RESPONSES},
+    )
+    def post(self, request, slug, project_id, page_id):
+        return archive_page(PageScope(request, slug, project_id), page_id)
+
+    @extend_schema(
+        operation_id="unarchive_project_page",
+        summary="Unarchive project page",
+        description="Restore an archived project page and its descendants.",
+        tags=["Pages"],
+        parameters=PROJECT_PAGE_PARAMETERS,
+        responses={204: UNARCHIVED_RESPONSE, **PAGE_COMMON_RESPONSES},
+    )
+    def delete(self, request, slug, project_id, page_id):
+        return unarchive_page(PageScope(request, slug, project_id), page_id)
