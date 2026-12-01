@@ -26,7 +26,8 @@ export type TWorkspacePage = TPageInstance;
  * workspace pages, based on the user's workspace role:
  * - writes need workspace ADMIN/MEMBER (guests are read-only)
  * - access changes are owner-only
- * - lock, archive and delete are for the owner or a workspace admin; delete only once archived
+ * - lock/unlock is for any workspace ADMIN/MEMBER
+ * - archive and delete are for the owner or a workspace admin; delete only once archived
  * - favorites and moving between projects are not supported
  */
 export class WorkspacePage extends BasePage implements TWorkspacePage {
@@ -134,10 +135,11 @@ export class WorkspacePage extends BasePage implements TWorkspacePage {
   }
 
   /**
-   * @description returns true if the current logged in user can lock the page
+   * @description returns true if the current logged in user can lock the page. Like the API (and project
+   * pages), any workspace ADMIN/MEMBER can lock or unlock a page they can see.
    */
   get canCurrentUserLockPage() {
-    return this.isWorkspaceWriter && (this.isCurrentUserOwner || this.isWorkspaceAdmin);
+    return this.isWorkspaceWriter;
   }
 
   /**

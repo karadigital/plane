@@ -5,6 +5,7 @@
  */
 
 import { sortBy } from "lodash-es";
+import { observable, runInAction } from "mobx";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EPageAccess, EUserPermissions } from "@plane/constants";
 import type { TPage } from "@plane/types";
@@ -79,6 +80,14 @@ const PAGES: TPage[] = [
   makePage({ id: "priv-1", name: "My roadmap draft", access: EPageAccess.PRIVATE }),
   makePage({ id: "arch-1", name: "Old roadmap", access: EPageAccess.PUBLIC, archived_at: "2026-11-01" }),
 ];
+
+const deferred = <T>() => {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((r) => {
+    resolve = r;
+  });
+  return { promise, resolve };
+};
 
 describe("WorkspacePageStore", () => {
   beforeEach(() => {
@@ -178,6 +187,49 @@ describe("WorkspacePageStore", () => {
     expect(store.getPageById("arch-1")).toBeUndefined();
   });
 
+  describe("when the workspace changes while a fetch is in flight", () => {
+    const makeSwitchingRootStore = () => {
+      const root = makeRootStore(EUserPermissions.MEMBER);
+      root.router = observable({ workspaceSlug: "a", projectId: undefined });
+      return root;
+    };
+
+    it("drops a page list that resolves for the previous workspace", async () => {
+      const pending = deferred<TPage[]>();
+      service.fetchAll.mockReturnValue(pending.promise);
+      const root = makeSwitchingRootStore();
+      const store = new WorkspacePageStore(root);
+
+      const fetching = store.fetchPagesList("a");
+      runInAction(() => {
+        root.router.workspaceSlug = "b";
+      });
+      pending.resolve([makePage({ id: "from-a" })]);
+      await fetching;
+
+      expect(store.data).toEqual({});
+      expect(store.getPageById("from-a")).toBeUndefined();
+      expect(store.loader).toBeUndefined();
+    });
+
+    it("drops page details that resolve for the previous workspace", async () => {
+      const pending = deferred<TPage>();
+      service.fetchById.mockReturnValue(pending.promise);
+      const root = makeSwitchingRootStore();
+      const store = new WorkspacePageStore(root);
+
+      const fetching = store.fetchPageDetails("a", "from-a");
+      runInAction(() => {
+        root.router.workspaceSlug = "b";
+      });
+      pending.resolve(makePage({ id: "from-a" }));
+      await fetching;
+
+      expect(store.getPageById("from-a")).toBeUndefined();
+      expect(store.loader).toBeUndefined();
+    });
+  });
+
   it("clearAllFilters resets the filter set", () => {
     const store = new WorkspacePageStore(makeRootStore(EUserPermissions.MEMBER));
     store.updateFilters("filters", { favorites: true });
@@ -204,8 +256,8 @@ describe("WorkspacePage permissions", () => {
     const page = build(EUserPermissions.MEMBER, { owned_by: OTHER });
     expect(page.canCurrentUserChangeAccess).toBe(false);
     expect(page.canCurrentUserArchivePage).toBe(false);
-    expect(page.canCurrentUserLockPage).toBe(false);
-    // but can still edit a public page
+    // but can lock it (any workspace writer can, as in the API) and edit a public page
+    expect(page.canCurrentUserLockPage).toBe(true);
     expect(page.canCurrentUserEditPage).toBe(true);
     expect(page.isContentEditable).toBe(true);
   });

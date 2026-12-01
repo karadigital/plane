@@ -126,6 +126,12 @@ export class WorkspacePageStore implements IWorkspacePageStore {
   }
 
   /**
+   * @description true if the router has moved to another workspace since a request for `workspaceSlug`
+   * started. Its result must then be dropped: the workspace-change reaction already cleared `data`.
+   */
+  private isStaleWorkspace = (workspaceSlug: string) => this.store.router.workspaceSlug !== workspaceSlug;
+
+  /**
    * @description get the current workspace page ids based on the pageType
    * @param {TPageNavigationTabs} pageType
    */
@@ -195,6 +201,10 @@ export class WorkspacePageStore implements IWorkspacePageStore {
 
       const pages = await this.service.fetchAll(workspaceSlug);
       runInAction(() => {
+        if (this.isStaleWorkspace(workspaceSlug)) {
+          this.loader = undefined;
+          return;
+        }
         for (const page of pages) {
           if (page?.id) {
             const existingPage = this.getPageById(page.id);
@@ -241,6 +251,10 @@ export class WorkspacePageStore implements IWorkspacePageStore {
       const page = await this.service.fetchById(workspaceSlug, pageId, trackVisit ?? true);
 
       runInAction(() => {
+        if (this.isStaleWorkspace(workspaceSlug)) {
+          this.loader = undefined;
+          return;
+        }
         if (page?.id) {
           const pageInstance = this.getPageById(page.id);
           if (pageInstance) {
@@ -281,7 +295,8 @@ export class WorkspacePageStore implements IWorkspacePageStore {
 
       const page = await this.service.create(workspaceSlug, pageData);
       runInAction(() => {
-        if (page?.id) set(this.data, [page.id], new WorkspacePage(this.store, page));
+        if (page?.id && !this.isStaleWorkspace(workspaceSlug))
+          set(this.data, [page.id], new WorkspacePage(this.store, page));
         this.loader = undefined;
       });
 
