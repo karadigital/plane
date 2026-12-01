@@ -17,6 +17,14 @@ from plane.db.models import (
 )
 
 
+EDITOR_CONFLICT = {
+    "error": (
+        "This page has been edited in the editor; replacing its content through the API is not supported yet. "
+        "Update the name or other fields, or edit the content in Plane."
+    )
+}
+
+
 def make_workspace_page(workspace, owner, name="Workspace page", **kwargs):
     return Page.objects.create(workspace=workspace, owned_by=owner, name=name, is_global=True, **kwargs)
 
@@ -163,6 +171,15 @@ class TestWorkspacePages:
         assert page.description_html == "<p>new</p>"
         assert page.description_binary is None and page.description_json == {}
         assert r.json()["name"] == page.name
+
+    def test_workspace_update_html_of_page_opened_in_editor_is_409(self, api_key_client, workspace, create_user):
+        page = make_workspace_page(workspace, create_user, description_html="<p>old</p>", description_binary=b"x")
+        r = api_key_client.put(page_url(workspace, page.id), {"description_html": "<p>new</p>"}, format="json")
+        assert r.status_code == status.HTTP_409_CONFLICT, r.content
+        assert r.json() == EDITOR_CONFLICT
+        page.refresh_from_db()
+        assert page.description_html == "<p>old</p>"
+        assert bytes(page.description_binary) == b"x"
 
     def test_workspace_archive_unarchive_delete_flow(self, api_key_client, workspace, create_user):
         page = make_workspace_page(workspace, create_user)

@@ -18,6 +18,14 @@ from plane.db.models import (
 )
 
 
+EDITOR_CONFLICT = {
+    "error": (
+        "This page has been edited in the editor; replacing its content through the API is not supported yet. "
+        "Update the name or other fields, or edit the content in Plane."
+    )
+}
+
+
 def make_page(project, owner, name="Page", **kwargs):
     page = Page.objects.create(workspace=project.workspace, owned_by=owner, name=name, **kwargs)
     ProjectPage.objects.create(project=project, page=page, workspace=project.workspace)
@@ -315,12 +323,11 @@ class TestProjectPageDetail:
         assert page.description_html == "<p>Keep</p>"
         assert page.color == "#fff"
 
-    def test_update_html_resets_binary(self, api_key_client, workspace, project, create_user):
+    def test_update_html_of_never_opened_page_replaces_it(self, api_key_client, workspace, project, create_user):
         page = make_page(
             project,
             create_user,
             description_html="<p>Old</p>",
-            description_binary=b"x",
             description_json={"type": "doc"},
         )
         r = api_key_client.put(
@@ -334,6 +341,40 @@ class TestProjectPageDetail:
         assert page.description_stripped == "New"
         assert page.description_binary is None
         assert page.description_json == {}
+
+    def test_update_html_of_page_opened_in_editor_is_409(self, api_key_client, workspace, project, create_user):
+        page = make_page(
+            project,
+            create_user,
+            name="Old name",
+            description_html="<p>Old</p>",
+            description_binary=b"x",
+            description_json={"type": "doc"},
+        )
+        r = api_key_client.put(
+            page_url(workspace, project, page.id),
+            {"name": "New name", "description_html": "<p>New</p>"},
+            format="json",
+        )
+        assert r.status_code == status.HTTP_409_CONFLICT, r.content
+        assert r.json() == EDITOR_CONFLICT
+        page.refresh_from_db()
+        assert page.name == "Old name"
+        assert page.description_html == "<p>Old</p>"
+        assert bytes(page.description_binary) == b"x"
+        assert page.description_json == {"type": "doc"}
+
+    def test_update_same_html_and_name_of_page_opened_in_editor(self, api_key_client, workspace, project, create_user):
+        page = make_page(project, create_user, name="Old", description_html="<p>Same</p>", description_binary=b"x")
+        r = api_key_client.put(
+            page_url(workspace, project, page.id),
+            {"name": "New", "description_html": "<p>Same</p>"},
+            format="json",
+        )
+        assert r.status_code == status.HTTP_200_OK, r.content
+        page.refresh_from_db()
+        assert page.name == "New"
+        assert bytes(page.description_binary) == b"x"
 
     def test_update_name_keeps_binary(self, api_key_client, workspace, project, create_user):
         page = make_page(project, create_user, description_binary=b"x")

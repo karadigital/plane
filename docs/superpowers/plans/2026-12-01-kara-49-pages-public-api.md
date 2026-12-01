@@ -228,3 +228,4 @@ def test_non_member_gets_403_or_404(...): user from another workspace -> no acce
   - search results for workspace pages
 - **Collections** (`set_collection`, `collection_id`) and **work-item ↔ page links** (`list_workitem_pages`, `attach_to_workitem`, `detach_from_workitem`). These stay 404 or 400; separate tickets if needed.
 - **Force-closing an open editor session when the API rewrites `description_html`.** If someone has the page open at that moment, their next autosave can overwrite the API change. This is documented in `docs/pages-api.md`.
+- **Write page content through the live server into the existing Y.Doc so API content updates work on pages already opened in the editor (removes the 409 guard).**

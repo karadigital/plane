@@ -34,9 +34,14 @@ The list excludes archived pages and uses the usual cursor pagination (`per_page
 
 ## Content and the editor
 
-`description_html` is sanitized on write. When an update changes the HTML, the stored editor binary (`description_binary`) and `description_json` are cleared. The live server rebuilds the editor document from the HTML the next time the page is opened. `description_binary` is never returned by the API.
+`description_html` is sanitized on write. `description_binary` is never returned by the API.
 
-Caveat: the API does not close open editor sessions. If someone has the page open while the API rewrites `description_html`, their next autosave can overwrite the API change.
+- **Pages never opened in the editor** (no stored `description_binary`). An update that changes the HTML replaces it, and clears `description_binary` and `description_json`. The live server builds the editor document from the HTML the first time the page is opened.
+- **Pages already opened in the editor** (a stored `description_binary`). An update that changes `description_html` returns 409 `{"error": "This page has been edited in the editor; replacing its content through the API is not supported yet. Update the name or other fields, or edit the content in Plane."}`. Nothing is written, including the other fields in the same request. Sending the stored HTML unchanged is allowed, so name-only and other-field updates still work.
+
+Why the 409: the web editor keeps its own copy of each page's editor document in the browser (IndexedDB), and never clears it. If the API dropped the stored document, the live server would build a fresh one from the new HTML, and the next time someone opened the page their browser copy would merge into it. The page would show duplicated content, which would then be saved. This guard stays until the API writes content through the live server into the existing editor document.
+
+The API does not close open editor sessions either. If someone has a never-saved page open while the API replaces its HTML, their next autosave can overwrite the API change.
 
 ## Not supported
 

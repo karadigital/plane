@@ -52,6 +52,12 @@ from .base import BaseAPIView
 
 
 PAGE_NOT_FOUND = {"error": "Page not found"}
+EDITOR_CONTENT_CONFLICT = {
+    "error": (
+        "This page has been edited in the editor; replacing its content through the API is not supported yet. "
+        "Update the name or other fields, or edit the content in Plane."
+    )
+}
 
 
 class PageScope:
@@ -228,6 +234,11 @@ def update_page(scope, page_id, data):
     new_description_html = serializer.validated_data.get("description_html", old_description_html)
     html_changed = new_description_html != old_description_html
 
+    # Interim guard: the browser keeps its own copy of the editor document, so
+    # rebuilding it from new HTML would merge with that copy and duplicate content.
+    if html_changed and page.description_binary:
+        return Response(EDITOR_CONTENT_CONFLICT, status=status.HTTP_409_CONFLICT)
+
     extra = {}
     if html_changed:
         # Drop the editor document so the live server rebuilds it from the HTML
@@ -314,6 +325,9 @@ def delete_page(scope, page_id):
 
 
 PROJECT_PAGE_PARAMETERS = [WORKSPACE_SLUG_PARAMETER, PROJECT_ID_PARAMETER]
+EDITOR_CONTENT_CONFLICT_RESPONSE = OpenApiResponse(
+    description="The page has been edited in the editor, so its content cannot be replaced through the API yet"
+)
 PAGE_COMMON_RESPONSES = {
     401: UNAUTHORIZED_RESPONSE,
     403: FORBIDDEN_RESPONSE,
@@ -407,6 +421,7 @@ class ProjectPageDetailAPIEndpoint(BaseAPIView):
         responses={
             200: OpenApiResponse(description="Page updated", response=PageAPISerializer),
             400: INVALID_REQUEST_RESPONSE,
+            409: EDITOR_CONTENT_CONFLICT_RESPONSE,
             **PAGE_COMMON_RESPONSES,
         },
     )
@@ -554,6 +569,7 @@ class WorkspacePageDetailAPIEndpoint(BaseAPIView):
         responses={
             200: OpenApiResponse(description="Page updated", response=PageAPISerializer),
             400: INVALID_REQUEST_RESPONSE,
+            409: EDITOR_CONTENT_CONFLICT_RESPONSE,
             **PAGE_COMMON_RESPONSES,
         },
     )
