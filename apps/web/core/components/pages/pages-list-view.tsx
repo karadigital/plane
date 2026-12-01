@@ -16,7 +16,8 @@ import { PagesListMainContent } from "./pages-list-main-content";
 type TPageView = {
   children: React.ReactNode;
   pageType: TPageNavigationTabs;
-  projectId: string;
+  /** omitted for workspace pages */
+  projectId?: string;
   storeType: EPageStoreType;
   workspaceSlug: string;
 };
@@ -37,7 +38,7 @@ export const PagesListView = observer(function PagesListView(props: TPageView) {
       ? () =>
           isWorkspaceStore
             ? workspacePageStore.fetchPagesList(workspaceSlug, pageType)
-            : projectPageStore.fetchPagesList(workspaceSlug, projectId, pageType)
+            : projectPageStore.fetchPagesList(workspaceSlug, projectId ?? "", pageType)
       : null
   );
 
