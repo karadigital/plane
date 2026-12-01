@@ -56,6 +56,9 @@ from .page import (
     ProjectPageListCreateAPIEndpoint,
     ProjectPageDetailAPIEndpoint,
     ProjectPageArchiveAPIEndpoint,
+    WorkspacePageListCreateAPIEndpoint,
+    WorkspacePageDetailAPIEndpoint,
+    WorkspacePageArchiveAPIEndpoint,
 )
 
 from .member import (

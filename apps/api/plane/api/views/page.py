@@ -17,7 +17,7 @@ from drf_spectacular.utils import extend_schema, OpenApiResponse, OpenApiRequest
 
 # Module imports
 from plane.api.serializers import PageAPISerializer
-from plane.app.permissions import ProjectEntityPermission, ROLE
+from plane.app.permissions import ProjectEntityPermission, WorkspaceEntityPermission, ROLE
 from plane.app.views.page.base import unarchive_archive_page_and_descendants
 from plane.bgtasks.page_transaction_task import page_transaction
 from plane.db.models import (
@@ -27,6 +27,8 @@ from plane.db.models import (
     ProjectPage,
     UserFavorite,
     UserRecentVisit,
+    Workspace,
+    WorkspaceMember,
 )
 from plane.utils.openapi import (
     WORKSPACE_SLUG_PARAMETER,
@@ -59,9 +61,8 @@ class PageScope:
     Project scope (``project_id`` given): pages linked to the project through a
     ``ProjectPage`` row; roles come from the active ``ProjectMember`` row.
 
-    Workspace scope (``project_id`` is None) is not implemented yet: there the
-    pages are ``is_global=True`` with no ``ProjectPage`` row and roles come from
-    ``WorkspaceMember``.
+    Workspace scope (``project_id`` is None): pages are ``is_global=True`` with no
+    ``ProjectPage`` row; roles come from the active ``WorkspaceMember`` row.
     """
 
     def __init__(self, request, slug, project_id=None):
@@ -70,36 +71,43 @@ class PageScope:
         self.slug = slug
         self.project_id = project_id
         if project_id is None:
-            raise NotImplementedError("Workspace page scope is not implemented yet")
-        self.project = Project.objects.get(pk=project_id, workspace__slug=slug)
-        self.workspace_id = self.project.workspace_id
+            self.project = None
+            self.workspace_id = Workspace.objects.values_list("id", flat=True).get(slug=slug)
+        else:
+            self.project = Project.objects.get(pk=project_id, workspace__slug=slug)
+            self.workspace_id = self.project.workspace_id
 
     @cached_property
     def role(self):
         """Role of the requesting user in the scope, or None when not an active member."""
-        return (
-            ProjectMember.objects.filter(
+        if self.project_id is None:
+            members = WorkspaceMember.objects.filter(workspace__slug=self.slug, member=self.user, is_active=True)
+        else:
+            members = ProjectMember.objects.filter(
                 workspace__slug=self.slug,
                 project_id=self.project_id,
                 member=self.user,
                 is_active=True,
             )
-            .values_list("role", flat=True)
-            .first()
-        )
+        return members.values_list("role", flat=True).first()
 
     def queryset(self):
         """Visible, non-deleted pages of the scope (archived pages included)."""
         if self.role is None:
             return Page.objects.none()
 
-        queryset = (
-            Page.objects.filter(workspace__slug=self.slug)
-            .filter(Exists(ProjectPage.objects.filter(page_id=OuterRef("pk"), project_id=self.project_id)))
-            # Private pages are visible to their owner only
-            .filter(Q(owned_by=self.user) | Q(access=Page.PUBLIC_ACCESS))
-        )
-        if self.role == ROLE.GUEST.value and not self.project.guest_view_all_features:
+        queryset = Page.objects.filter(workspace__slug=self.slug)
+        if self.project_id is None:
+            queryset = queryset.filter(is_global=True).filter(
+                ~Exists(ProjectPage.objects.filter(page_id=OuterRef("pk")))
+            )
+        else:
+            queryset = queryset.filter(
+                Exists(ProjectPage.objects.filter(page_id=OuterRef("pk"), project_id=self.project_id))
+            )
+        # Private pages are visible to their owner only
+        queryset = queryset.filter(Q(owned_by=self.user) | Q(access=Page.PUBLIC_ACCESS))
+        if self.project is not None and self.role == ROLE.GUEST.value and not self.project.guest_view_all_features:
             queryset = queryset.filter(owned_by=self.user)
 
         return queryset.prefetch_related(
@@ -122,6 +130,10 @@ class PageScope:
 
     def attach(self, page):
         """Link a newly created page to the scope."""
+        if self.project_id is None:
+            page.is_global = True
+            page.save(update_fields=["is_global"])
+            return
         ProjectPage.objects.create(
             workspace_id=self.workspace_id,
             project_id=self.project_id,
@@ -445,3 +457,150 @@ class ProjectPageArchiveAPIEndpoint(BaseAPIView):
     )
     def delete(self, request, slug, project_id, page_id):
         return unarchive_page(PageScope(request, slug, project_id), page_id)
+
+
+WORKSPACE_PAGE_PARAMETERS = [WORKSPACE_SLUG_PARAMETER]
+
+
+class WorkspacePageListCreateAPIEndpoint(BaseAPIView):
+    """Workspace Page List and Create Endpoint"""
+
+    serializer_class = PageAPISerializer
+    model = Page
+    permission_classes = [WorkspaceEntityPermission]
+
+    @extend_schema(
+        operation_id="list_workspace_pages",
+        summary="List workspace pages",
+        description="List the non-archived workspace pages visible to the user, nested pages included.",
+        tags=["Pages"],
+        parameters=[
+            *WORKSPACE_PAGE_PARAMETERS,
+            CURSOR_PARAMETER,
+            PER_PAGE_PARAMETER,
+            FIELDS_PARAMETER,
+            EXPAND_PARAMETER,
+        ],
+        responses={
+            200: create_paginated_response(
+                PageAPISerializer,
+                "PaginatedPageResponse",
+                "Paginated list of pages",
+                "Paginated Pages",
+            ),
+            **PAGE_COMMON_RESPONSES,
+        },
+    )
+    def get(self, request, slug):
+        scope = PageScope(request, slug)
+        return self.paginate(
+            request=request,
+            queryset=scope.queryset().filter(archived_at__isnull=True),
+            on_results=lambda pages: PageAPISerializer(pages, many=True, fields=self.fields, expand=self.expand).data,
+        )
+
+    @extend_schema(
+        operation_id="create_workspace_page",
+        summary="Create workspace page",
+        description="Create a workspace page from HTML content.",
+        tags=["Pages"],
+        parameters=WORKSPACE_PAGE_PARAMETERS,
+        request=OpenApiRequest(request=PageAPISerializer),
+        responses={
+            201: OpenApiResponse(description="Page created", response=PageAPISerializer),
+            400: INVALID_REQUEST_RESPONSE,
+            409: EXTERNAL_ID_EXISTS_RESPONSE,
+            **PAGE_COMMON_RESPONSES,
+        },
+    )
+    def post(self, request, slug):
+        return create_page(PageScope(request, slug), request.data)
+
+
+class WorkspacePageDetailAPIEndpoint(BaseAPIView):
+    """Workspace Page Detail Endpoint"""
+
+    serializer_class = PageAPISerializer
+    model = Page
+    permission_classes = [WorkspaceEntityPermission]
+
+    @extend_schema(
+        operation_id="retrieve_workspace_page",
+        summary="Retrieve workspace page",
+        description="Retrieve a workspace page, including its HTML content.",
+        tags=["Pages"],
+        parameters=WORKSPACE_PAGE_PARAMETERS,
+        responses={
+            200: OpenApiResponse(description="Page", response=PageAPISerializer),
+            **PAGE_COMMON_RESPONSES,
+        },
+    )
+    def get(self, request, slug, page_id):
+        page = PageScope(request, slug).get_page(page_id)
+        if page is None:
+            return Response(PAGE_NOT_FOUND, status=status.HTTP_404_NOT_FOUND)
+        return Response(
+            PageAPISerializer(page, fields=self.fields, expand=self.expand).data,
+            status=status.HTTP_200_OK,
+        )
+
+    @extend_schema(
+        operation_id="update_workspace_page",
+        summary="Update workspace page",
+        description="Update the fields sent; the others are left unchanged. Locked or archived pages are refused.",
+        tags=["Pages"],
+        parameters=WORKSPACE_PAGE_PARAMETERS,
+        request=OpenApiRequest(request=PageAPISerializer),
+        responses={
+            200: OpenApiResponse(description="Page updated", response=PageAPISerializer),
+            400: INVALID_REQUEST_RESPONSE,
+            **PAGE_COMMON_RESPONSES,
+        },
+    )
+    def put(self, request, slug, page_id):
+        return update_page(PageScope(request, slug), page_id, request.data)
+
+    @extend_schema(
+        operation_id="delete_workspace_page",
+        summary="Delete workspace page",
+        description="Delete an archived workspace page. Only the owner or a workspace admin can delete it.",
+        tags=["Pages"],
+        parameters=WORKSPACE_PAGE_PARAMETERS,
+        responses={
+            204: DELETED_RESPONSE,
+            400: INVALID_REQUEST_RESPONSE,
+            **PAGE_COMMON_RESPONSES,
+        },
+    )
+    def delete(self, request, slug, page_id):
+        return delete_page(PageScope(request, slug), page_id)
+
+
+class WorkspacePageArchiveAPIEndpoint(BaseAPIView):
+    """Workspace Page Archive and Unarchive Endpoint"""
+
+    model = Page
+    permission_classes = [WorkspaceEntityPermission]
+
+    @extend_schema(
+        operation_id="archive_workspace_page",
+        summary="Archive workspace page",
+        description="Archive a workspace page and its descendants. Only the owner or a workspace admin can archive.",
+        tags=["Pages"],
+        parameters=WORKSPACE_PAGE_PARAMETERS,
+        request=None,
+        responses={204: ARCHIVED_RESPONSE, **PAGE_COMMON_RESPONSES},
+    )
+    def post(self, request, slug, page_id):
+        return archive_page(PageScope(request, slug), page_id)
+
+    @extend_schema(
+        operation_id="unarchive_workspace_page",
+        summary="Unarchive workspace page",
+        description="Restore an archived workspace page and its descendants.",
+        tags=["Pages"],
+        parameters=WORKSPACE_PAGE_PARAMETERS,
+        responses={204: UNARCHIVED_RESPONSE, **PAGE_COMMON_RESPONSES},
+    )
+    def delete(self, request, slug, page_id):
+        return unarchive_page(PageScope(request, slug), page_id)
