@@ -11,7 +11,7 @@ from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.utils import timezone
 
 # Third party imports
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema, OpenApiResponse, OpenApiRequest
 
@@ -205,13 +205,23 @@ def create_page(scope, data):
     return Response(PageAPISerializer(scope.get_page(page.id)).data, status=status.HTTP_201_CREATED)
 
 
+def _is_unlock_only(data):
+    """True when the request only sets ``is_locked`` to false."""
+    if set(data.keys()) != {"is_locked"}:
+        return False
+    try:
+        return serializers.BooleanField().to_internal_value(data["is_locked"]) is False
+    except serializers.ValidationError:
+        return False
+
+
 def update_page(scope, page_id, data):
     page = scope.get_page(page_id)
     if page is None:
         return Response(PAGE_NOT_FOUND, status=status.HTTP_404_NOT_FOUND)
     if not scope.can_write():
         return _forbidden()
-    if page.is_locked:
+    if page.is_locked and not _is_unlock_only(data):
         return Response({"error": "Page is locked"}, status=status.HTTP_400_BAD_REQUEST)
     if page.archived_at is not None:
         return Response({"error": "Archived page cannot be updated"}, status=status.HTTP_400_BAD_REQUEST)
@@ -414,7 +424,11 @@ class ProjectPageDetailAPIEndpoint(BaseAPIView):
     @extend_schema(
         operation_id="update_project_page",
         summary="Update project page",
-        description="Update the fields sent; the others are left unchanged. Locked or archived pages are refused.",
+        description=(
+            "Update the fields sent; the others are left unchanged. Locked pages accept only "
+            '`{"is_locked": false}`; archived pages are refused. Replacing the content of a page '
+            "already opened in the editor returns 409."
+        ),
         tags=["Pages"],
         parameters=PROJECT_PAGE_PARAMETERS,
         request=OpenApiRequest(request=PageAPISerializer),
@@ -562,7 +576,11 @@ class WorkspacePageDetailAPIEndpoint(BaseAPIView):
     @extend_schema(
         operation_id="update_workspace_page",
         summary="Update workspace page",
-        description="Update the fields sent; the others are left unchanged. Locked or archived pages are refused.",
+        description=(
+            "Update the fields sent; the others are left unchanged. Locked pages accept only "
+            '`{"is_locked": false}`; archived pages are refused. Replacing the content of a page '
+            "already opened in the editor returns 409."
+        ),
         tags=["Pages"],
         parameters=WORKSPACE_PAGE_PARAMETERS,
         request=OpenApiRequest(request=PageAPISerializer),

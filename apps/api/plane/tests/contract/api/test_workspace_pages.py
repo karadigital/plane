@@ -181,6 +181,20 @@ class TestWorkspacePages:
         assert page.description_html == "<p>old</p>"
         assert bytes(page.description_binary) == b"x"
 
+    def test_workspace_unlock_locked_page(self, api_key_client, workspace, create_user):
+        page = make_workspace_page(workspace, create_user, is_locked=True)
+        r = api_key_client.put(page_url(workspace, page.id), {"is_locked": False}, format="json")
+        assert r.status_code == status.HTTP_200_OK, r.content
+        page.refresh_from_db()
+        assert page.is_locked is False
+        r = api_key_client.put(page_url(workspace, page.id), {"is_locked": True, "name": "Relocked"}, format="json")
+        assert r.status_code == status.HTTP_200_OK, r.content
+        page.refresh_from_db()
+        assert page.is_locked is True
+        r = api_key_client.put(page_url(workspace, page.id), {"is_locked": False, "name": "x"}, format="json")
+        assert r.status_code == status.HTTP_400_BAD_REQUEST
+        assert r.json() == {"error": "Page is locked"}
+
     def test_workspace_archive_unarchive_delete_flow(self, api_key_client, workspace, create_user):
         page = make_workspace_page(workspace, create_user)
         r = api_key_client.delete(page_url(workspace, page.id))

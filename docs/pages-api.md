@@ -24,7 +24,7 @@ The list excludes archived pages and uses the usual cursor pagination (`per_page
 - **Workspace pages.** Any active workspace member can read them. Writes need workspace role Admin or Member. Guests are read-only.
 - **Private pages** (`access=1`) are visible only to their owner. Everyone else gets 404, including on update, archive and delete.
 - **Archive, unarchive and delete** are limited to the page owner or a scope admin (403 otherwise). A page must be archived before it can be deleted (400 otherwise).
-- A locked page cannot be updated (400), and neither can an archived page (400). A locked page can still be archived.
+- A locked page cannot be updated (400), except to unlock it: a `PUT` whose only field is `{"is_locked": false}` (same write permission as other updates). An archived page cannot be updated (400). A locked page can still be archived.
 - `parent_id` must name a page in the same scope (400 otherwise) and cannot be changed after creation.
 - Creating a page with an `external_id` and `external_source` that already exist in the workspace returns 409 with the existing page's `id`.
 

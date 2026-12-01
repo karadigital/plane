@@ -401,6 +401,32 @@ class TestProjectPageDetail:
         page.refresh_from_db()
         assert page.name == "Locked"
 
+    def test_unlock_locked_page(self, api_key_client, workspace, project, create_user):
+        page = make_page(project, create_user, name="Locked", is_locked=True)
+        r = api_key_client.put(page_url(workspace, project, page.id), {"is_locked": False}, format="json")
+        assert r.status_code == status.HTTP_200_OK, r.content
+        assert r.json()["is_locked"] is False
+        page.refresh_from_db()
+        assert page.is_locked is False
+
+    def test_unlock_with_other_fields_on_locked_page_is_400(self, api_key_client, workspace, project, create_user):
+        page = make_page(project, create_user, name="Locked", is_locked=True)
+        r = api_key_client.put(
+            page_url(workspace, project, page.id), {"is_locked": False, "name": "x"}, format="json"
+        )
+        assert r.status_code == status.HTTP_400_BAD_REQUEST
+        assert r.json() == {"error": "Page is locked"}
+        page.refresh_from_db()
+        assert page.is_locked is True and page.name == "Locked"
+
+    def test_guest_cannot_unlock(self, api_key_client, workspace, project, create_user):
+        page = make_page(project, create_user, name="Locked", is_locked=True)
+        set_role(project, create_user, 5)
+        r = api_key_client.put(page_url(workspace, project, page.id), {"is_locked": False}, format="json")
+        assert r.status_code == status.HTTP_403_FORBIDDEN
+        page.refresh_from_db()
+        assert page.is_locked is True
+
     def test_update_archived_page_is_400(self, api_key_client, workspace, project, create_user):
         page = make_page(project, create_user, name="Old", archived_at=timezone.now().date())
         r = api_key_client.put(page_url(workspace, project, page.id), {"name": "New"}, format="json")
