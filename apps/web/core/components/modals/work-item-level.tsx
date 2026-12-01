@@ -13,6 +13,7 @@ import { EIssueServiceType, EIssuesStoreType } from "@plane/types";
 import { BulkDeleteIssuesModal } from "@/components/core/modals/bulk-delete-issues-modal";
 import { DeleteIssueModal } from "@/components/issues/delete-issue-modal";
 import { CreateUpdateIssueModal } from "@/components/issues/issue-modal/modal";
+import { getCreateIssueModalData } from "@/components/modals/create-issue-modal-data";
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
@@ -27,7 +28,7 @@ export type TWorkItemLevelModalsProps = {
 export const WorkItemLevelModals = observer(function WorkItemLevelModals(props: TWorkItemLevelModalsProps) {
   const { workItemIdentifier } = props;
   // router
-  const { workspaceSlug, cycleId, moduleId } = useParams();
+  const { workspaceSlug, cycleId, moduleId, userId, profileViewId } = useParams();
   const router = useAppRouter();
   // store hooks
   const { data: currentUser } = useUser();
@@ -75,18 +76,17 @@ export const WorkItemLevelModals = observer(function WorkItemLevelModals(props: 
     await fetchAction(workspaceSlug?.toString(), newIssue.project_id, workItemDetails.id);
   };
 
-  const getCreateIssueModalData = () => {
-    if (cycleId) return { cycle_id: cycleId.toString() };
-    if (moduleId) return { module_ids: [moduleId.toString()] };
-    return undefined;
-  };
-
   return (
     <>
       <CreateUpdateIssueModal
         isOpen={isCreateIssueModalOpen}
         onClose={() => toggleCreateIssueModal(false)}
-        data={getCreateIssueModalData()}
+        data={getCreateIssueModalData({
+          cycleId: cycleId?.toString(),
+          moduleId: moduleId?.toString(),
+          userId: userId?.toString(),
+          profileViewId: profileViewId?.toString(),
+        })}
         onSubmit={handleCreateIssueSubmit}
         allowedProjectIds={createWorkItemAllowedProjectIds}
       />

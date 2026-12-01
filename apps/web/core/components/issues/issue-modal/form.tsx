@@ -45,6 +45,8 @@ import { useProjectState } from "@/hooks/store/use-project-state";
 import { useWorkspaceDraftIssues } from "@/hooks/store/workspace-draft";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 import { useProjectIssueProperties } from "@/hooks/use-project-issue-properties";
+// local imports
+import { usePrefilledAssignees } from "./use-prefilled-assignees";
 
 export interface IssueFormProps {
   data?: Partial<TIssue>;
@@ -174,6 +176,15 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
+
+  // Re-apply pre-filled assignees (e.g. the profile owner from "Your work") after the reset above,
+  // keeping only members of the chosen project. New work items only; editing leaves assignees alone.
+  usePrefilledAssignees({
+    workspaceSlug: workspaceSlug?.toString(),
+    projectId,
+    prefilledAssigneeIds: data?.id ? undefined : data?.assignee_ids,
+    setAssigneeIds: (ids) => setValue("assignee_ids", ids),
+  });
 
   // Reset form when data prop changes
   useEffect(() => {
