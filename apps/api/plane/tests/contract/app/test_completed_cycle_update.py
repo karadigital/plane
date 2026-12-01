@@ -75,6 +75,24 @@ class TestCompletedCycleUpdate:
         assert completed_cycle.end_date > timezone.now()
 
     @pytest.mark.django_db
+    @pytest.mark.parametrize("client_fixture,url_template", ENDPOINTS)
+    def test_can_move_dates_further_into_the_past(
+        self, request, client_fixture, url_template, workspace, project, completed_cycle
+    ):
+        client = request.getfixturevalue(client_fixture)
+        data = {
+            "start_date": (timezone.now() - timedelta(days=30)).isoformat(),
+            "end_date": (timezone.now() - timedelta(days=20)).isoformat(),
+        }
+
+        response = client.patch(_url(url_template, workspace, project, completed_cycle), data, format="json")
+
+        assert response.status_code == status.HTTP_200_OK, response.data
+        completed_cycle.refresh_from_db()
+        assert completed_cycle.end_date < timezone.now() - timedelta(days=19)
+        assert completed_cycle.start_date < timezone.now() - timedelta(days=29)
+
+    @pytest.mark.django_db
     def test_can_change_sort_order(self, session_client, workspace, project, completed_cycle):
         # Only the app endpoint writes sort_order; the v1 CycleUpdateSerializer
         # does not expose it.
