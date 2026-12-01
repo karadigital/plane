@@ -58,6 +58,21 @@ class PageSerializer(BaseSerializer):
         ]
         read_only_fields = ["workspace", "owned_by"]
 
+    def validate_parent(self, parent):
+        """The parent must be a page linked to the same project as the page."""
+        if parent is None:
+            return parent
+        project_id = self.context.get("project_id")
+        if project_id is not None:
+            project_ids = [project_id]
+        elif self.instance is not None:
+            project_ids = ProjectPage.objects.filter(page_id=self.instance.id).values_list("project_id", flat=True)
+        else:
+            project_ids = []
+        if not ProjectPage.objects.filter(page_id=parent.id, project_id__in=project_ids).exists():
+            raise serializers.ValidationError("Parent page must belong to the same project.")
+        return parent
+
     def create(self, validated_data):
         labels = validated_data.pop("labels", None)
         project_id = self.context["project_id"]
