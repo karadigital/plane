@@ -46,6 +46,7 @@ from plane.db.models import (
     ProjectMember,
     UserFavorite,
 )
+from plane.utils.cycle_reopen import clear_snapshot_if_reopened
 from plane.utils.cycle_transfer_issues import transfer_cycle_issues
 from plane.utils.order_queryset import CYCLE_ORDER_BY_ALLOWLIST, ISSUE_ORDER_BY_ALLOWLIST, sanitize_order_by
 from plane.utils.host import base_host
@@ -558,7 +559,8 @@ class CycleDetailAPIEndpoint(BaseAPIView):
 
         request_data = request.data
 
-        if cycle.end_date is not None and cycle.end_date < timezone.now():
+        was_completed = cycle.end_date is not None and cycle.end_date < timezone.now()
+        if was_completed:
             # Completed cycles may only have their dates (to reopen/extend) or
             # sort order changed. All other fields remain locked.
             allowed_fields = {"start_date", "end_date", "sort_order"}
@@ -591,7 +593,7 @@ class CycleDetailAPIEndpoint(BaseAPIView):
                     },
                     status=status.HTTP_409_CONFLICT,
                 )
-            serializer.save()
+            clear_snapshot_if_reopened(serializer.save(), was_completed)
 
             # Send the model activity
             model_activity.delay(
