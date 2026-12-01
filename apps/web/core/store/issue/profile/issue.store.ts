@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { action, observable, makeObservable, computed, runInAction } from "mobx";
+import { action, observable, makeObservable, computed, override, runInAction } from "mobx";
 // base class
 import type {
   TIssue,
@@ -15,12 +15,13 @@ import type {
   TBulkOperationsPayload,
   TProfileViews,
 } from "@plane/types";
+import { belongsToProfileView } from "@/components/profile/work-item-create-helpers";
 import { UserService } from "@/services/user.service";
 
 // services
 // types
 import type { IBaseIssuesStore } from "../helpers/base-issues.store";
-import { BaseIssuesStore } from "../helpers/base-issues.store";
+import { BaseIssuesStore, EIssueGroupedAction } from "../helpers/base-issues.store";
 import type { IIssueRootStore } from "../root.store";
 import type { IProfileIssuesFilter } from "./filter.store";
 
@@ -80,6 +81,7 @@ export class ProfileIssues extends BaseIssuesStore implements IProfileIssues {
       fetchIssues: action,
       fetchNextIssues: action,
       fetchIssuesWithExistingPagination: action,
+      createIssue: override,
     });
     // filter store
     this.issueFilterStore = issueFilterStore;
@@ -106,6 +108,23 @@ export class ProfileIssues extends BaseIssuesStore implements IProfileIssues {
   }
 
   fetchParentStats = () => {};
+
+  /**
+   * Creates the work item and adds it to this list only when it belongs on the open tab
+   * (see belongsToProfileView). It always lands in the shared issue map, so peek and detail work.
+   */
+  async createIssue(
+    workspaceSlug: string,
+    projectId: string,
+    data: Partial<TIssue>,
+    id?: string,
+    shouldUpdateList = true
+  ) {
+    const response = await super.createIssue(workspaceSlug, projectId, data, id, false);
+    if (shouldUpdateList && belongsToProfileView(response, this.currentView, this.rootIssueStore.userId))
+      this.updateIssueList(response, undefined, EIssueGroupedAction.ADD);
+    return response;
+  }
 
   /** */
   updateParentStats = () => {};

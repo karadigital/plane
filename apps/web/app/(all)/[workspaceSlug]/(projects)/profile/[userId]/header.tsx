@@ -16,6 +16,7 @@ import { Breadcrumbs, Header, CustomMenu } from "@plane/ui";
 // components
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { ProfileIssuesFilter } from "@/components/profile/profile-issues-filter";
+import { ProfileAddWorkItemButton } from "@/components/profile/add-work-item-button";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
@@ -70,6 +71,7 @@ export const UserProfileHeader = observer(function UserProfileHeader(props: TUse
       </Header.LeftItem>
       <Header.RightItem>
         <div className="hidden md:flex md:items-center">{showProfileIssuesFilter && <ProfileIssuesFilter />}</div>
+        <ProfileAddWorkItemButton />
         <div className="flex gap-4 md:hidden">
           <CustomMenu
             maxHeight={"md"}
