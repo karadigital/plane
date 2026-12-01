@@ -411,9 +411,7 @@ class TestProjectPageDetail:
 
     def test_unlock_with_other_fields_on_locked_page_is_400(self, api_key_client, workspace, project, create_user):
         page = make_page(project, create_user, name="Locked", is_locked=True)
-        r = api_key_client.put(
-            page_url(workspace, project, page.id), {"is_locked": False, "name": "x"}, format="json"
-        )
+        r = api_key_client.put(page_url(workspace, project, page.id), {"is_locked": False, "name": "x"}, format="json")
         assert r.status_code == status.HTTP_400_BAD_REQUEST
         assert r.json() == {"error": "Page is locked"}
         page.refresh_from_db()
@@ -471,6 +469,26 @@ class TestProjectPageArchiveDelete:
         child.refresh_from_db()
         assert page.archived_at is None
         assert child.archived_at is None
+
+    def test_archive_and_unarchive_do_not_cascade_into_another_project(
+        self, api_key_client, workspace, project, other_project, create_user
+    ):
+        page = make_page(project, create_user, name="Parent")
+        foreign_child = make_page(other_project, create_user, name="Foreign child", parent=page)
+        foreign_grandchild = make_page(other_project, create_user, name="Foreign grandchild", parent=foreign_child)
+        foreign_archived = timezone.now().date().replace(year=2020)
+        archived_child = make_page(
+            other_project, create_user, name="Archived foreign", parent=page, archived_at=foreign_archived
+        )
+
+        assert api_key_client.post(archive_url(workspace, project, page.id)).status_code == 204
+        for other in (foreign_child, foreign_grandchild):
+            other.refresh_from_db()
+            assert other.archived_at is None
+
+        assert api_key_client.delete(archive_url(workspace, project, page.id)).status_code == 204
+        archived_child.refresh_from_db()
+        assert archived_child.archived_at == foreign_archived
 
     def test_archive_locked_page_is_allowed(self, api_key_client, workspace, project, create_user):
         page = make_page(project, create_user, is_locked=True)

@@ -18,7 +18,6 @@ from drf_spectacular.utils import extend_schema, OpenApiResponse, OpenApiRequest
 # Module imports
 from plane.api.serializers import PageAPISerializer
 from plane.app.permissions import ProjectEntityPermission, WorkspaceEntityPermission, ROLE
-from plane.app.views.page.base import unarchive_archive_page_and_descendants
 from plane.bgtasks.page_transaction_task import page_transaction
 from plane.db.models import (
     Page,
@@ -97,20 +96,19 @@ class PageScope:
             )
         return members.values_list("role", flat=True).first()
 
+    def pages(self):
+        """Every non-deleted page of the scope, whoever can see it."""
+        queryset = Page.objects.filter(workspace_id=self.workspace_id)
+        if self.project_id is None:
+            return queryset.filter(is_global=True).filter(~Exists(ProjectPage.objects.filter(page_id=OuterRef("pk"))))
+        return queryset.filter(Exists(ProjectPage.objects.filter(page_id=OuterRef("pk"), project_id=self.project_id)))
+
     def queryset(self):
         """Visible, non-deleted pages of the scope (archived pages included)."""
         if self.role is None:
             return Page.objects.none()
 
-        queryset = Page.objects.filter(workspace__slug=self.slug)
-        if self.project_id is None:
-            queryset = queryset.filter(is_global=True).filter(
-                ~Exists(ProjectPage.objects.filter(page_id=OuterRef("pk")))
-            )
-        else:
-            queryset = queryset.filter(
-                Exists(ProjectPage.objects.filter(page_id=OuterRef("pk"), project_id=self.project_id))
-            )
+        queryset = self.pages()
         # Private pages are visible to their owner only
         queryset = queryset.filter(Q(owned_by=self.user) | Q(access=Page.PUBLIC_ACCESS))
         if self.project is not None and self.role == ROLE.GUEST.value and not self.project.guest_view_all_features:
@@ -145,6 +143,23 @@ class PageScope:
             project_id=self.project_id,
             page_id=page.id,
         )
+
+    def set_archived_at(self, page_id, archived_at):
+        """
+        Archive or restore a page and its descendants, stopping at pages of
+        another scope so a cross-scope child (older data) is left alone.
+        """
+        scope_pages = self.pages()
+        page_ids = {page_id}
+        frontier = [page_id]
+        while frontier:
+            frontier = [
+                child_id
+                for child_id in scope_pages.filter(parent_id__in=frontier).values_list("id", flat=True)
+                if child_id not in page_ids
+            ]
+            page_ids.update(frontier)
+        Page.objects.filter(pk__in=page_ids).update(archived_at=archived_at)
 
     def get_page(self, page_id):
         return self.queryset().filter(pk=page_id).first()
@@ -280,7 +295,7 @@ def archive_page(scope, page_id):
             entity_type="page",
             entity_identifier=page.id,
         ).delete()
-        unarchive_archive_page_and_descendants(page.id, timezone.now().date())
+        scope.set_archived_at(page.id, timezone.now().date())
     return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -299,7 +314,7 @@ def unarchive_page(scope, page_id):
         if page.parent_id and page.parent.archived_at:
             page.parent = None
             page.save(update_fields=["parent"])
-        unarchive_archive_page_and_descendants(page.id, None)
+        scope.set_archived_at(page.id, None)
     return Response(status=status.HTTP_204_NO_CONTENT)
 
 

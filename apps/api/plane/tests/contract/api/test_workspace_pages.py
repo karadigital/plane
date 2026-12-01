@@ -4,6 +4,7 @@
 
 import pytest
 from django.core.cache import cache
+from django.utils import timezone
 from rest_framework import status
 
 from plane.db.models import (
@@ -210,6 +211,28 @@ class TestWorkspacePages:
         api_key_client.post(archive_url(workspace, page.id))
         assert api_key_client.delete(page_url(workspace, page.id)).status_code == status.HTTP_204_NO_CONTENT
         assert not Page.objects.filter(pk=page.id).exists()
+
+    def test_workspace_archive_cascades_only_to_workspace_pages(self, api_key_client, workspace, project, create_user):
+        page = make_workspace_page(workspace, create_user, name="Parent")
+        child = make_workspace_page(workspace, create_user, name="Child", parent=page)
+        grandchild = make_workspace_page(workspace, create_user, name="Grandchild", parent=child)
+        project_child = Page.objects.create(
+            workspace=workspace, owned_by=create_user, name="Project child", parent=page
+        )
+        ProjectPage.objects.create(project=project, page=project_child, workspace=workspace)
+
+        assert api_key_client.post(archive_url(workspace, page.id)).status_code == status.HTTP_204_NO_CONTENT
+        for other in (child, grandchild, project_child):
+            other.refresh_from_db()
+        assert child.archived_at is not None and grandchild.archived_at is not None
+        assert project_child.archived_at is None
+
+        Page.objects.filter(pk=project_child.pk).update(archived_at=timezone.now().date())
+        assert api_key_client.delete(archive_url(workspace, page.id)).status_code == status.HTTP_204_NO_CONTENT
+        for other in (child, grandchild, project_child):
+            other.refresh_from_db()
+        assert child.archived_at is None and grandchild.archived_at is None
+        assert project_child.archived_at is not None
 
     def test_workspace_archive_by_non_owner_member_is_403(self, api_key_client, workspace, create_user, other_user):
         page = make_workspace_page(workspace, other_user)
