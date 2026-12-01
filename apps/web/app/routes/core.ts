@@ -105,6 +105,16 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(":workspaceSlug/stickies", "./(all)/[workspaceSlug]/(projects)/stickies/page.tsx"),
         ]),
 
+        // Workspace Pages Detail
+        layout("./(all)/[workspaceSlug]/(projects)/pages/(detail)/layout.tsx", [
+          route(":workspaceSlug/pages/:pageId", "./(all)/[workspaceSlug]/(projects)/pages/(detail)/[pageId]/page.tsx"),
+        ]),
+
+        // Workspace Pages List
+        layout("./(all)/[workspaceSlug]/(projects)/pages/(list)/layout.tsx", [
+          route(":workspaceSlug/pages", "./(all)/[workspaceSlug]/(projects)/pages/(list)/page.tsx"),
+        ]),
+
         // Workspace Views
         layout("./(all)/[workspaceSlug]/(projects)/workspace-views/layout.tsx", [
           route(":workspaceSlug/workspace-views", "./(all)/[workspaceSlug]/(projects)/workspace-views/page.tsx"),

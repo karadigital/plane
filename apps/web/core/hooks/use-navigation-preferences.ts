@@ -40,11 +40,15 @@ export const usePersonalNavigationPreferences = () => {
       return DEFAULT_PERSONAL_PREFERENCES;
     }
 
-    // Extract personal items from the store (stickies, your_work, drafts)
+    // Extract personal items from the store (stickies, pages, your_work, drafts)
     const personalItems: Record<TPersonalNavigationItemKey, { enabled: boolean; sort_order: number }> = {
       stickies: {
         enabled: storePreferences.stickies?.is_pinned ?? DEFAULT_PERSONAL_PREFERENCES.items.stickies.enabled,
         sort_order: storePreferences.stickies?.sort_order ?? DEFAULT_PERSONAL_PREFERENCES.items.stickies.sort_order,
+      },
+      pages: {
+        enabled: storePreferences.pages?.is_pinned ?? DEFAULT_PERSONAL_PREFERENCES.items.pages.enabled,
+        sort_order: storePreferences.pages?.sort_order ?? DEFAULT_PERSONAL_PREFERENCES.items.pages.sort_order,
       },
       your_work: {
         enabled: storePreferences.your_work?.is_pinned ?? DEFAULT_PERSONAL_PREFERENCES.items.your_work.enabled,

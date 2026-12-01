@@ -317,6 +317,13 @@
         "title": "Henüz paylaşılan sayfa yok",
         "description": "Başkalarının sizinle paylaştığı sayfalar burada görünecek."
       }
+    },
+    "add_page": "Sayfa ekle",
+    "create_error": "Sayfa oluşturulamadı. Lütfen tekrar deneyin.",
+    "not_found": {
+      "title": "Sayfa bulunamadı",
+      "description": "Erişmeye çalıştığınız sayfa mevcut değil veya görüntüleme izniniz yok.",
+      "cta": "Diğer sayfaları görüntüle"
     }
   },
   "workspace_cycles": {

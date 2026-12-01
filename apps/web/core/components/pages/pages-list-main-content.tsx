@@ -33,10 +33,15 @@ export const PagesListMainContent = observer(function PagesListMainContent(props
   const { t } = useTranslation();
   // store hooks
   const { currentProjectDetails } = useProject();
-  const { isAnyPageAvailable, getCurrentProjectFilteredPageIdsByTab, getCurrentProjectPageIdsByTab, loader } =
-    usePageStore(storeType);
+  const {
+    isAnyPageAvailable,
+    getCurrentProjectFilteredPageIdsByTab,
+    getCurrentProjectPageIdsByTab,
+    loader,
+    canCurrentUserCreatePage,
+    createPage,
+  } = usePageStore(storeType);
   const { allowPermissions } = useUserPermissions();
-  const { createPage } = usePageStore(EPageStoreType.PROJECT);
   // states
   const [isCreatingPage, setIsCreatingPage] = useState(false);
   // router
@@ -45,10 +50,11 @@ export const PagesListMainContent = observer(function PagesListMainContent(props
   // derived values
   const pageIds = getCurrentProjectPageIdsByTab(pageType);
   const filteredPageIds = getCurrentProjectFilteredPageIdsByTab(pageType);
-  const canPerformEmptyStateActions = allowPermissions(
-    [EUserProjectRoles.ADMIN, EUserProjectRoles.MEMBER],
-    EUserPermissionsLevel.PROJECT
-  );
+  const isWorkspaceStore = storeType === EPageStoreType.WORKSPACE;
+  // workspace pages use the workspace role (ADMIN/MEMBER), computed by the store
+  const canPerformEmptyStateActions = isWorkspaceStore
+    ? canCurrentUserCreatePage
+    : allowPermissions([EUserProjectRoles.ADMIN, EUserProjectRoles.MEMBER], EUserPermissionsLevel.PROJECT);
 
   // handle page create
   const handleCreatePage = async () => {
@@ -59,8 +65,11 @@ export const PagesListMainContent = observer(function PagesListMainContent(props
     };
 
     await createPage(payload)
+      // oxlint-disable-next-line promise/always-return
       .then((res) => {
-        const pageId = `/${workspaceSlug}/projects/${currentProjectDetails?.id}/pages/${res?.id}`;
+        const pageId = isWorkspaceStore
+          ? `/${workspaceSlug}/pages/${res?.id}`
+          : `/${workspaceSlug}/projects/${currentProjectDetails?.id}/pages/${res?.id}`;
         router.push(pageId);
       })
       .catch((err) => {
@@ -74,6 +83,41 @@ export const PagesListMainContent = observer(function PagesListMainContent(props
   };
 
   if (loader === "init-loader") return <PageLoader />;
+  // workspace pages: no pages at all, or none in the active page type
+  if (isWorkspaceStore && (!isAnyPageAvailable || pageIds?.length === 0)) {
+    if (isAnyPageAvailable && pageType === "archived")
+      return (
+        <EmptyStateDetailed
+          assetKey="page"
+          title={t("workspace_pages.empty_state.archived.title")}
+          description={t("workspace_pages.empty_state.archived.description")}
+        />
+      );
+    const isPrivateTab = isAnyPageAvailable && pageType === "private";
+    return (
+      <EmptyStateDetailed
+        assetKey="page"
+        title={t(
+          isPrivateTab ? "workspace_pages.empty_state.private.title" : "workspace_pages.empty_state.public.title"
+        )}
+        description={t(
+          isPrivateTab
+            ? "workspace_pages.empty_state.private.description"
+            : "workspace_pages.empty_state.public.description"
+        )}
+        actions={[
+          {
+            label: t("workspace_pages.empty_state.public.primary_button.text"),
+            onClick: () => {
+              handleCreatePage();
+            },
+            variant: "primary",
+            disabled: !canPerformEmptyStateActions || isCreatingPage,
+          },
+        ]}
+      />
+    );
+  }
   // if no pages exist in the active page type
   if (!isAnyPageAvailable || pageIds?.length === 0) {
     if (!isAnyPageAvailable) {

@@ -81,3 +81,31 @@ class TestWorkspaceUserPreferencePatch:
         preference.refresh_from_db()
         assert preference.is_pinned is True
         assert preference.sort_order == 42
+
+
+@pytest.mark.contract
+class TestWorkspaceUserPreferencePagesItem:
+    """The sidebar "Pages" item (workspace pages) is a personal preference, pinned by default."""
+
+    @pytest.mark.django_db
+    def test_get_creates_pages_preference_pinned(self, session_client, create_user, workspace):
+        url = reverse("workspace-user-preference", kwargs={"slug": workspace.slug})
+        response = session_client.get(url)
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data["pages"]["is_pinned"] is True
+        assert WorkspaceUserPreference.objects.filter(
+            workspace=workspace, user=create_user, key=WorkspaceUserPreference.UserPreferenceKeys.PAGES
+        ).exists()
+
+    @pytest.mark.django_db
+    def test_patch_can_unpin_pages(self, session_client, create_user, workspace):
+        url = reverse("workspace-user-preference", kwargs={"slug": workspace.slug})
+        session_client.get(url)
+
+        response = session_client.patch(url, [{"key": "pages", "is_pinned": False, "sort_order": 7}], format="json")
+
+        assert response.status_code == status.HTTP_200_OK
+        preference = WorkspaceUserPreference.objects.get(workspace=workspace, user=create_user, key="pages")
+        assert preference.is_pinned is False
+        assert preference.sort_order == 7

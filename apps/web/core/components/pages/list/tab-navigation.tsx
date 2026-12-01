@@ -9,10 +9,13 @@ import Link from "next/link";
 import type { TPageNavigationTabs } from "@plane/types";
 // helpers
 import { cn } from "@plane/utils";
+// local imports
+import { getPagesListPath } from "../workspace-page-helpers";
 
 type TPageTabNavigation = {
   workspaceSlug: string;
-  projectId: string;
+  /** omitted for workspace pages */
+  projectId?: string;
   pageType: TPageNavigationTabs;
 };
 
@@ -44,7 +47,7 @@ export function PageTabNavigation(props: TPageTabNavigation) {
       {pageTabs.map((tab) => (
         <Link
           key={tab.key}
-          href={`/${workspaceSlug}/projects/${projectId}/pages?type=${tab.key}`}
+          href={`${getPagesListPath(workspaceSlug, projectId)}?type=${tab.key}`}
           onClick={(e) => handleTabClick(e, tab.key)}
           className="flex h-full flex-col"
         >

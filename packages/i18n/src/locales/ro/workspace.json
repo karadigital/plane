@@ -317,6 +317,13 @@
         "title": "Nicio pagină partajată încă",
         "description": "Paginile pe care alții le-au partajat cu tine vor apărea aici."
       }
+    },
+    "add_page": "Adaugă pagină",
+    "create_error": "Pagina nu a putut fi creată. Vă rugăm să încercați din nou.",
+    "not_found": {
+      "title": "Pagina nu a fost găsită",
+      "description": "Pagina pe care încercați să o accesați nu există sau nu aveți permisiunea de a o vizualiza.",
+      "cta": "Vedeți alte pagini"
     }
   },
   "workspace_cycles": {
