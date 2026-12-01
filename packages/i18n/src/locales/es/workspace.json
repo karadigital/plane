@@ -296,27 +296,34 @@
         }
       },
       "private": {
-        "title": "Aún no hay Pages privadas",
-        "description": "Mantén tus pensamientos privados aquí. Cuando estés listo para compartir, el equipo está a un clic de distancia.",
+        "title": "Aún no hay páginas privadas",
+        "description": "Guarde aquí sus ideas privadas. Cuando esté listo para compartirlas, el equipo está a un clic de distancia.",
         "primary_button": {
-          "text": "Crea tu primera Page"
+          "text": "Cree su primera página"
         }
       },
       "public": {
-        "title": "Aún no hay Pages de espacio de trabajo",
-        "description": "Ve las Pages compartidas con todos en tu espacio de trabajo aquí mismo.",
+        "title": "Aún no hay páginas del espacio de trabajo",
+        "description": "Vea aquí las páginas compartidas con todos en su espacio de trabajo.",
         "primary_button": {
-          "text": "Crea tu primera Page"
+          "text": "Cree su primera página"
         }
       },
       "archived": {
-        "title": "Aún no hay Pages archivadas",
-        "description": "Archiva las Pages que no estén en tu radar. Accede a ellas aquí cuando las necesites."
+        "title": "Aún no hay páginas archivadas",
+        "description": "Archive las páginas que no estén en su radar. Acceda a ellas aquí cuando las necesite."
       },
       "shared": {
         "title": "Aún no hay páginas compartidas",
         "description": "Las páginas que otros han compartido contigo aparecerán aquí."
       }
+    },
+    "add_page": "Agregar página",
+    "create_error": "No se pudo crear la página. Inténtelo de nuevo.",
+    "not_found": {
+      "title": "Página no encontrada",
+      "description": "La página a la que intenta acceder no existe o no tiene permiso para verla.",
+      "cta": "Ver otras páginas"
     }
   },
   "workspace_cycles": {

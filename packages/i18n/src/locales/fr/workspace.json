@@ -317,6 +317,13 @@
         "title": "Pas encore de pages partagées",
         "description": "Les pages que d’autres ont partagées avec vous apparaîtront ici."
       }
+    },
+    "add_page": "Ajouter une page",
+    "create_error": "La page n'a pas pu être créée. Veuillez réessayer.",
+    "not_found": {
+      "title": "Page introuvable",
+      "description": "La page à laquelle vous essayez d'accéder n'existe pas ou vous n'avez pas l'autorisation de la consulter.",
+      "cta": "Voir les autres pages"
     }
   },
   "workspace_cycles": {

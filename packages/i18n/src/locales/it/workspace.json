@@ -317,6 +317,13 @@
         "title": "Nessuna pagina condivisa ancora",
         "description": "Le pagine che altri hanno condiviso con te appariranno qui."
       }
+    },
+    "add_page": "Aggiungi pagina",
+    "create_error": "Impossibile creare la pagina. Riprovi.",
+    "not_found": {
+      "title": "Pagina non trovata",
+      "description": "La pagina a cui sta tentando di accedere non esiste o non dispone dell'autorizzazione per visualizzarla.",
+      "cta": "Visualizza altre pagine"
     }
   },
   "workspace_cycles": {

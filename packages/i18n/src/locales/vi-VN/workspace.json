@@ -317,6 +317,13 @@
         "title": "Chưa có trang được chia sẻ",
         "description": "Các trang mà người khác đã chia sẻ với bạn sẽ xuất hiện ở đây."
       }
+    },
+    "add_page": "Thêm trang",
+    "create_error": "Không thể tạo trang. Vui lòng thử lại.",
+    "not_found": {
+      "title": "Không tìm thấy trang",
+      "description": "Trang bạn đang cố truy cập không tồn tại hoặc bạn không có quyền xem trang này.",
+      "cta": "Xem các trang khác"
     }
   },
   "workspace_cycles": {

@@ -317,6 +317,13 @@
         "title": "Belum ada halaman yang dibagikan",
         "description": "Halaman yang dibagikan orang lain kepada Anda akan muncul di sini."
       }
+    },
+    "add_page": "Tambah halaman",
+    "create_error": "Halaman tidak dapat dibuat. Silakan coba lagi.",
+    "not_found": {
+      "title": "Halaman tidak ditemukan",
+      "description": "Halaman yang Anda coba akses tidak ada atau Anda tidak memiliki izin untuk melihatnya.",
+      "cta": "Lihat halaman lain"
     }
   },
   "workspace_cycles": {

@@ -317,6 +317,13 @@
         "title": "Brak udostępnionych stron",
         "description": "Strony, które inni Ci udostępnili, pojawią się tutaj."
       }
+    },
+    "add_page": "Dodaj stronę",
+    "create_error": "Nie udało się utworzyć strony. Proszę spróbować ponownie.",
+    "not_found": {
+      "title": "Nie znaleziono strony",
+      "description": "Żądana strona nie istnieje lub brak uprawnień do jej wyświetlenia.",
+      "cta": "Wyświetl inne strony"
     }
   },
   "workspace_cycles": {

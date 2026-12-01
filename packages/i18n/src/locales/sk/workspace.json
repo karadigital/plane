@@ -317,6 +317,13 @@
         "title": "Zatiaľ žiadne zdieľané stránky",
         "description": "Stránky, ktoré s vami zdieľali iní, sa zobrazia tu."
       }
+    },
+    "add_page": "Pridať stránku",
+    "create_error": "Stránku sa nepodarilo vytvoriť. Skúste to znova.",
+    "not_found": {
+      "title": "Stránka sa nenašla",
+      "description": "Stránka, ku ktorej sa pokúšate získať prístup, neexistuje alebo nemáte oprávnenie na jej zobrazenie.",
+      "cta": "Zobraziť ďalšie stránky"
     }
   },
   "workspace_cycles": {
