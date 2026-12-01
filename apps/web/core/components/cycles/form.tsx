@@ -89,7 +89,7 @@ export function CycleForm(props: Props) {
                     }}
                     multiple={false}
                     buttonVariant="border-with-text"
-                    renderCondition={(projectId) => !!projectsWithCreatePermissions?.[projectId]}
+                    renderCondition={(optionProjectId) => !!projectsWithCreatePermissions?.[optionProjectId]}
                     tabIndex={getIndex("cover_image")}
                   />
                 </div>
@@ -123,6 +123,7 @@ export function CycleForm(props: Props) {
                   onChange={onChange}
                   hasError={Boolean(errors?.name)}
                   tabIndex={getIndex("description")}
+                  // oxlint-disable-next-line jsx_a11y/no-autofocus
                   autoFocus
                 />
               )}
@@ -158,7 +159,6 @@ export function CycleForm(props: Props) {
                     <DateRangeDropdown
                       buttonVariant="border-with-text"
                       className="h-7"
-                      minDate={new Date()}
                       value={{
                         from: getDate(startDateValue),
                         to: getDate(endDateValue),

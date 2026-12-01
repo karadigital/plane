@@ -17,6 +17,7 @@ import type { ICycle } from "@plane/types";
 import { getDate, renderFormattedPayloadDate } from "@plane/utils";
 // components
 import { DateRangeDropdown } from "@/components/dropdowns/date-range";
+import { canEditCycleDates } from "@/components/cycles/cycle-date-rules";
 // hooks
 import { useCycle } from "@/hooks/store/use-cycle";
 import { useUserPermissions } from "@/hooks/store/user";
@@ -56,7 +57,6 @@ export const CycleSidebarHeader = observer(function CycleSidebarHeader(props: Pr
   });
 
   const cycleStatus = cycleDetails?.status?.toLocaleLowerCase();
-  const isCompleted = cycleStatus === "completed";
 
   const currentCycle = CYCLE_STATUS.find((status) => status.value === cycleStatus);
 
@@ -159,7 +159,6 @@ export const CycleSidebarHeader = observer(function CycleSidebarHeader(props: Pr
                   <DateRangeDropdown
                     className="h-7"
                     buttonVariant="border-with-text"
-                    minDate={new Date()}
                     value={{
                       from: getDate(startDateValue),
                       to: getDate(endDateValue),
@@ -186,7 +185,7 @@ export const CycleSidebarHeader = observer(function CycleSidebarHeader(props: Pr
                     mergeDates
                     showTooltip={!!cycleDetails.start_date && !!cycleDetails.end_date} // show tooltip only if both start and end date are present
                     required={cycleDetails.status !== "draft"}
-                    disabled={!isEditingAllowed || isArchived || isCompleted}
+                    disabled={!canEditCycleDates({ isEditingAllowed, isArchived })}
                   />
                 )}
               />
