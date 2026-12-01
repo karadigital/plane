@@ -6,8 +6,10 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderHook } from "@testing-library/react";
+import { useEffect, useState } from "react";
 import { getCreateIssueModalData } from "@/components/modals/create-issue-modal-data";
 import { usePrefilledAssignees } from "@/components/issues/issue-modal/use-prefilled-assignees";
+import { resolvePrefilledAssignees } from "@/components/profile/work-item-create-helpers";
 
 const members: Record<string, string[] | null> = {};
 const fetchProjectMembers = vi.fn();
@@ -85,5 +87,48 @@ describe("getCreateIssueModalData", () => {
   it("returns nothing elsewhere", () => {
     expect(getCreateIssueModalData({ userId: "u1", profileViewId: "created" })).toBeUndefined();
     expect(getCreateIssueModalData({})).toBeUndefined();
+  });
+});
+
+describe("resolvePrefilledAssignees", () => {
+  it("filters to members when the member list is known", () => {
+    expect(resolvePrefilledAssignees(["owner", "x"], ["x"])).toEqual(["x"]);
+  });
+
+  it("leaves the pre-fill as is while members are unknown", () => {
+    expect(resolvePrefilledAssignees(["owner"], null)).toEqual(["owner"]);
+  });
+
+  it("returns undefined without a pre-fill", () => {
+    expect(resolvePrefilledAssignees(undefined, ["x"])).toBeUndefined();
+  });
+});
+
+describe("pre-fill with the form's data reset (effect order)", () => {
+  // Mirrors IssueFormRoot: the hook, then the "reset form when data changes" effect that runs on mount.
+  const useFormLike = (projectId: string, prefilled: string[]) => {
+    const [assignees, setAssignees] = useState<string[]>(prefilled);
+    usePrefilledAssignees({
+      workspaceSlug: "acme",
+      projectId,
+      prefilledAssigneeIds: prefilled,
+      setAssigneeIds: setAssignees,
+    });
+    const memberIds = members[projectId] ?? null;
+    useEffect(() => {
+      setAssignees(resolvePrefilledAssignees(prefilled, memberIds) ?? []);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    return assignees;
+  };
+
+  beforeEach(() => {
+    for (const key of Object.keys(members)) delete members[key];
+  });
+
+  it("drops a non-member owner even when members are loaded before the modal opens", () => {
+    members.P1 = ["x"];
+    const { result } = renderHook(() => useFormLike("P1", ["owner"]));
+    expect(result.current).toEqual([]);
   });
 });

@@ -38,3 +38,16 @@ export const getProfileCreateModalData = (params: {
   if (userId && profileViewId === "assigned") return { assignee_ids: [userId] };
   return undefined;
 };
+
+/**
+ * Pre-filled assignees to put in the form for a project: filtered to its members when the member list
+ * is known, unchanged while it is still loading (usePrefilledAssignees filters once it arrives).
+ */
+export const resolvePrefilledAssignees = (
+  prefilledAssigneeIds: string[] | undefined,
+  projectMemberIds: string[] | null | undefined
+): string[] | undefined => {
+  if (!prefilledAssigneeIds) return undefined;
+  if (!projectMemberIds) return prefilledAssigneeIds;
+  return keepProjectMembers(prefilledAssigneeIds, projectMemberIds);
+};

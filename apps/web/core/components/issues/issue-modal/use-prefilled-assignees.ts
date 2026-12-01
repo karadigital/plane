@@ -19,8 +19,9 @@ type TUsePrefilledAssigneesArgs = {
 
 /**
  * Re-applies pre-filled assignees whenever the chosen project changes (the form clears assignees on a
- * project change), keeping only the people who are members of that project. The API rejects
- * non-member assignees, so keeping them would make the save fail. Without a pre-fill it does nothing.
+ * project change), keeping only the people who are members of that project. The API silently drops
+ * non-member assignees, so keeping them would show someone who then isn't assigned. Without a
+ * pre-fill it does nothing.
  */
 export const usePrefilledAssignees = (args: TUsePrefilledAssigneesArgs) => {
   const { workspaceSlug, projectId, prefilledAssigneeIds, setAssigneeIds } = args;

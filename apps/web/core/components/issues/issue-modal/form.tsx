@@ -46,6 +46,8 @@ import { useWorkspaceDraftIssues } from "@/hooks/store/workspace-draft";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 import { useProjectIssueProperties } from "@/hooks/use-project-issue-properties";
 // local imports
+import { resolvePrefilledAssignees } from "@/components/profile/work-item-create-helpers";
+import { useMember } from "@/hooks/store/use-member";
 import { usePrefilledAssignees } from "./use-prefilled-assignees";
 
 export interface IssueFormProps {
@@ -132,6 +134,9 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   } = useIssueDetail();
   const { fetchCycles } = useProjectIssueProperties();
   const { getStateById } = useProjectState();
+  const {
+    project: { getProjectMemberIds },
+  } = useMember();
 
   // form info
   const methods = useForm<TIssue>({
@@ -177,7 +182,24 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
 
-  // Re-apply pre-filled assignees (e.g. the profile owner from "Your work") after the reset above,
+  // Reset form when data prop changes. Pre-filled assignees of a new work item keep only members of the
+  // project (when its member list is loaded): the API silently drops non-member assignees.
+  useEffect(() => {
+    if (data) {
+      const prefilledAssigneeIds = data.id
+        ? undefined
+        : resolvePrefilledAssignees(data.assignee_ids, projectId ? getProjectMemberIds(projectId, false) : null);
+      reset({
+        ...DEFAULT_WORK_ITEM_FORM_VALUES,
+        project_id: projectId,
+        ...data,
+        ...(prefilledAssigneeIds ? { assignee_ids: prefilledAssigneeIds } : {}),
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [...dataResetProperties]);
+
+  // Re-apply pre-filled assignees (e.g. the profile owner from "Your work") after the resets above,
   // keeping only members of the chosen project. New work items only; editing leaves assignees alone.
   usePrefilledAssignees({
     workspaceSlug: workspaceSlug?.toString(),
@@ -185,14 +207,6 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
     prefilledAssigneeIds: data?.id ? undefined : data?.assignee_ids,
     setAssigneeIds: (ids) => setValue("assignee_ids", ids),
   });
-
-  // Reset form when data prop changes
-  useEffect(() => {
-    if (data) {
-      reset({ ...DEFAULT_WORK_ITEM_FORM_VALUES, project_id: projectId, ...data });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...dataResetProperties]);
 
   // Update the issue type id when the project id changes
   useEffect(() => {
