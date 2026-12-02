@@ -287,6 +287,13 @@
         "duration": "Trvanie musí byť medzi 1 minútou a 24 hodinami",
         "generic": "Čas sa nepodarilo zaznamenať. Skúste to prosím znova."
       }
+    },
+    "branch": {
+      "label": "Vytvoriť vetvu",
+      "copy_name": "Kopírovať názov vetvy",
+      "copy_command": "Kopírovať príkaz git checkout",
+      "name_copied": "Názov vetvy skopírovaný",
+      "command_copied": "Príkaz git skopírovaný"
     }
   },
   "sub_work_item": {
@@ -347,7 +354,15 @@
         "title": "Nemožno aktualizovať pracovné položky",
         "message": "Zmena stavu nie je povolená pre niektoré pracovné položky. Uistite sa, že zmena stavu je povolená."
       }
-    }
+    },
+    "selected": "{count, plural, one {# vybraná pracovná položka} few {# vybrané pracovné položky} many {# vybranej pracovnej položky} other {# vybraných pracovných položiek}}",
+    "clear": "Zrušiť výber",
+    "move_to_cycle": "Presunúť do cyklu",
+    "move_to_module": "Presunúť do modulu",
+    "mixed_projects": "Na presun vyberte pracovné položky z jedného projektu",
+    "no_changes": "Vybrané pracovné položky tam už sú",
+    "move_success": "{count, plural, one {# pracovná položka presunutá} few {# pracovné položky presunuté} many {# pracovnej položky presunuté} other {# pracovných položiek presunutých}}",
+    "move_failed": "{count, plural, one {# pracovnú položku nie je možné presunúť} few {# pracovné položky nie je možné presunúť} many {# pracovnej položky nie je možné presunúť} other {# pracovných položiek nie je možné presunúť}}"
   },
   "recurring_work_items": {
     "settings": {

@@ -2,6 +2,8 @@
   "module": {
     "label": "{count, plural, one {Модуль} few {Модулі} other {Модулів}}",
     "no_module": "Немає модуля",
-    "select": "Додати модулі"
+    "select": "Додати модулі",
+    "create_option": "Додати «{name}» до модулів",
+    "create_failed": "Не вдалося створити модуль. Спробуйте ще раз."
   }
 }

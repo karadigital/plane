@@ -2,6 +2,17 @@
   "notification": {
     "label": "Căsuță de mesaje",
     "page_label": "{workspace} - Căsuță de mesaje",
+    "realtime": {
+      "mentioned_you": "{actor} v-a menționat",
+      "assigned_you": "{actor} v-a atribuit o activitate",
+      "someone": "Cineva",
+      "desktop_title": "Plane",
+      "summary_title": "{count, plural, one {# notificare nouă} few {# notificări noi} other {# de notificări noi}}",
+      "enable_browser_notifications": "Activați notificările browserului",
+      "browser_notifications_blocked": "Notificările browserului sunt blocate în setările browserului dumneavoastră",
+      "turn_off": "Dezactivați ferestrele pop-up de notificare",
+      "turn_on": "Activați ferestrele pop-up de notificare"
+    },
     "options": {
       "mark_all_as_read": "Marchează toate ca citite",
       "mark_read": "Marchează ca citit",

@@ -22,6 +22,7 @@ import { useUser } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // local imports
+import { WorkItemBranchMenu } from "../branch-name";
 import { WorkItemDetailQuickActions } from "../issue-layouts/quick-action-dropdowns";
 import { IssueSubscription } from "./subscription";
 
@@ -150,6 +151,11 @@ export const IssueDetailQuickActions = observer(function IssueDetailQuickActions
             <Tooltip tooltipContent={t("common.actions.copy_link")} isMobile={isMobile}>
               <IconButton variant="secondary" size="lg" onClick={handleCopyText} icon={CopyLinkIcon} />
             </Tooltip>
+            <WorkItemBranchMenu
+              projectIdentifier={projectIdentifier}
+              sequenceId={issue.sequence_id}
+              name={issue.name}
+            />
             <WorkItemDetailQuickActions
               parentRef={parentRef}
               issue={issue}

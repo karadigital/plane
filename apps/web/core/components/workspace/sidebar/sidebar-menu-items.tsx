@@ -61,6 +61,13 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
         sort_order: personalPreferences.items.stickies.sort_order,
       });
     }
+    const pagesItem = WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["pages"];
+    if (personalPreferences.items.pages?.enabled && pagesItem) {
+      personalItems.push({
+        ...pagesItem,
+        sort_order: personalPreferences.items.pages.sort_order,
+      });
+    }
     if (personalPreferences.items.your_work?.enabled && WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["your-work"]) {
       personalItems.push({
         ...WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["your-work"],

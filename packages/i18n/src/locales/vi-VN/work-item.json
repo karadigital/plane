@@ -287,6 +287,13 @@
         "duration": "Thời lượng phải từ 1 phút đến 24 giờ",
         "generic": "Không thể ghi thời gian. Vui lòng thử lại."
       }
+    },
+    "branch": {
+      "label": "Tạo nhánh",
+      "copy_name": "Sao chép tên nhánh",
+      "copy_command": "Sao chép lệnh git checkout",
+      "name_copied": "Đã sao chép tên nhánh",
+      "command_copied": "Đã sao chép lệnh git"
     }
   },
   "sub_work_item": {
@@ -347,7 +354,15 @@
         "title": "Không thể cập nhật mục công việc",
         "message": "Thay đổi trạng thái không được phép cho một số mục công việc. Đảm bảo thay đổi trạng thái được cho phép."
       }
-    }
+    },
+    "selected": "{count, plural, one {Đã chọn # mục công việc} other {Đã chọn # mục công việc}}",
+    "clear": "Bỏ chọn",
+    "move_to_cycle": "Chuyển sang chu kỳ",
+    "move_to_module": "Chuyển sang mô-đun",
+    "mixed_projects": "Hãy chọn các mục công việc từ một dự án để di chuyển",
+    "no_changes": "Các mục công việc đã chọn đã có ở đó",
+    "move_success": "{count, plural, one {Đã chuyển # mục công việc} other {Đã chuyển # mục công việc}}",
+    "move_failed": "{count, plural, one {Không thể chuyển # mục công việc} other {Không thể chuyển # mục công việc}}"
   },
   "recurring_work_items": {
     "settings": {

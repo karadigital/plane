@@ -287,6 +287,13 @@
         "duration": "時長必須介於 1 分鐘到 24 小時之間",
         "generic": "無法記錄時間。請再試一次。"
       }
+    },
+    "branch": {
+      "label": "建立分支",
+      "copy_name": "複製分支名稱",
+      "copy_command": "複製 git checkout 指令",
+      "name_copied": "已複製分支名稱",
+      "command_copied": "已複製 git 指令"
     }
   },
   "sub_work_item": {
@@ -347,7 +354,15 @@
         "title": "無法更新工作項目",
         "message": "某些工作項目不允許狀態變更。請確保狀態變更是允許的。"
       }
-    }
+    },
+    "selected": "{count, plural, one {已選取 # 個工作事項} other {已選取 # 個工作事項}}",
+    "clear": "清除選取",
+    "move_to_cycle": "移至週期",
+    "move_to_module": "移至模組",
+    "mixed_projects": "請選取同一專案中的工作事項以進行移動",
+    "no_changes": "所選工作事項已在該處",
+    "move_success": "{count, plural, one {已移動 # 個工作事項} other {已移動 # 個工作事項}}",
+    "move_failed": "{count, plural, one {# 個工作事項無法移動} other {# 個工作事項無法移動}}"
   },
   "recurring_work_items": {
     "settings": {

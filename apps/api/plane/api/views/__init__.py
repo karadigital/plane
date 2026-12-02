@@ -52,6 +52,15 @@ from .module import (
     ModuleArchiveUnarchiveAPIEndpoint,
 )
 
+from .page import (
+    ProjectPageListCreateAPIEndpoint,
+    ProjectPageDetailAPIEndpoint,
+    ProjectPageArchiveAPIEndpoint,
+    WorkspacePageListCreateAPIEndpoint,
+    WorkspacePageDetailAPIEndpoint,
+    WorkspacePageArchiveAPIEndpoint,
+)
+
 from .member import (
     ProjectMemberListCreateAPIEndpoint,
     ProjectMemberDetailAPIEndpoint,

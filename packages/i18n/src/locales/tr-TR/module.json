@@ -2,6 +2,8 @@
   "module": {
     "label": "{count, plural, one {Modül} other {Modüller}}",
     "no_module": "Modül yok",
-    "select": "Modül ekle"
+    "select": "Modül ekle",
+    "create_option": "\"{name}\" öğesini modüllere ekle",
+    "create_failed": "Modül oluşturulamadı. Lütfen tekrar deneyin."
   }
 }

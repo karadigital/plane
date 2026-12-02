@@ -317,6 +317,13 @@
         "title": "Noch keine geteilten Seiten",
         "description": "Seiten, die andere mit Ihnen geteilt haben, werden hier angezeigt."
       }
+    },
+    "add_page": "Seite hinzufügen",
+    "create_error": "Die Seite konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+    "not_found": {
+      "title": "Seite nicht gefunden",
+      "description": "Die Seite, auf die Sie zugreifen möchten, existiert nicht oder Sie haben keine Berechtigung, sie anzuzeigen.",
+      "cta": "Andere Seiten anzeigen"
     }
   },
   "workspace_cycles": {

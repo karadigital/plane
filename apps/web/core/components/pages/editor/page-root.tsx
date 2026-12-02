@@ -30,7 +30,8 @@ export type TPageRootHandlers = {
   fetchAllVersions: (pageId: string) => Promise<TPageVersion[] | undefined>;
   fetchDescriptionBinary: () => Promise<ArrayBuffer>;
   fetchVersionDetails: (pageId: string, versionId: string) => Promise<TPageVersion | undefined>;
-  restoreVersion: (pageId: string, versionId: string) => Promise<void>;
+  /** not used by the page root (versions are restored through the editor); workspace pages have no restore route */
+  restoreVersion?: (pageId: string, versionId: string) => Promise<void>;
   updateDescription: (document: TDocumentPayload) => Promise<void>;
 } & TEditorBodyHandlers;
 

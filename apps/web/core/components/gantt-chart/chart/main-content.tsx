@@ -27,6 +27,8 @@ import { GanttChartBlocksList } from "@/components/gantt-chart/blocks/blocks-lis
 import { IssueBulkOperationsRoot } from "@/components/issues/bulk-operations";
 import { useBulkOperationStatus } from "@/hooks/use-bulk-operation-status";
 // local imports
+import { isGanttSelectionDisabled } from "./selection";
+// local imports
 import { DEFAULT_BLOCK_WIDTH, GANTT_SELECT_GROUP, HEADER_HEIGHT } from "../constants";
 import { getItemPositionWidth } from "../views";
 import { TimelineDragHelper } from "./timeline-drag-helper";
@@ -163,7 +165,7 @@ export const GanttChartMainContent = observer(function GanttChartMainContent(pro
         entities={{
           [GANTT_SELECT_GROUP]: blockIds ?? [],
         }}
-        disabled={!isBulkOperationsEnabled || isEpic}
+        disabled={isGanttSelectionDisabled(isBulkOperationsEnabled, isEpic, enableSelection)}
       >
         {(helpers) => (
           <>

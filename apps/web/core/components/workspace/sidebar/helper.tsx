@@ -12,6 +12,7 @@ import {
   HomeIcon,
   InboxIcon,
   MultipleStickyIcon,
+  PageIcon,
   ProjectIcon,
   ViewsIcon,
   YourWorkIcon,
@@ -40,5 +41,7 @@ export const getSidebarNavigationItemIcon = (key: string, className: string = ""
       return <ArchiveIcon className={cn("size-4 flex-shrink-0", className)} />;
     case "stickies":
       return <MultipleStickyIcon className={cn("size-4 flex-shrink-0", className)} />;
+    case "pages":
+      return <PageIcon className={cn("size-4 flex-shrink-0", className)} />;
   }
 };

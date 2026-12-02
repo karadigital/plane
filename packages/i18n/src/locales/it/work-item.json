@@ -287,6 +287,13 @@
         "duration": "La durata deve essere compresa tra 1 minuto e 24 ore",
         "generic": "Impossibile registrare il tempo. Riprovi."
       }
+    },
+    "branch": {
+      "label": "Crea branch",
+      "copy_name": "Copia nome del branch",
+      "copy_command": "Copia comando git checkout",
+      "name_copied": "Nome del branch copiato",
+      "command_copied": "Comando git copiato"
     }
   },
   "sub_work_item": {
@@ -347,7 +354,15 @@
         "title": "Impossibile aggiornare gli elementi di lavoro",
         "message": "Il cambiamento di stato non è consentito per alcuni elementi di lavoro. Assicurati che il cambiamento di stato sia consentito."
       }
-    }
+    },
+    "selected": "{count, plural, one {# elemento di lavoro selezionato} many {# elementi di lavoro selezionati} other {# elementi di lavoro selezionati}}",
+    "clear": "Cancella selezione",
+    "move_to_cycle": "Sposta nel ciclo",
+    "move_to_module": "Sposta nel modulo",
+    "mixed_projects": "Selezioni elementi di lavoro di un solo progetto per spostarli",
+    "no_changes": "Gli elementi di lavoro selezionati sono già lì",
+    "move_success": "{count, plural, one {# elemento di lavoro spostato} many {# elementi di lavoro spostati} other {# elementi di lavoro spostati}}",
+    "move_failed": "{count, plural, one {Impossibile spostare # elemento di lavoro} many {Impossibile spostare # elementi di lavoro} other {Impossibile spostare # elementi di lavoro}}"
   },
   "recurring_work_items": {
     "settings": {

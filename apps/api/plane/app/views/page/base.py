@@ -194,7 +194,7 @@ class PageViewSet(BaseViewSet):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-            serializer = PageDetailSerializer(page, data=request.data, partial=True)
+            serializer = PageDetailSerializer(page, data=request.data, partial=True, context={"project_id": project_id})
             page_description = page.description_html
             if serializer.is_valid():
                 serializer.save()

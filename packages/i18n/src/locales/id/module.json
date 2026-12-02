@@ -2,6 +2,8 @@
   "module": {
     "label": "{count, plural, one {Modul} other {Modul}}",
     "no_module": "Tidak ada modul",
-    "select": "Tambah modul"
+    "select": "Tambah modul",
+    "create_option": "Tambah \"{name}\" ke modul",
+    "create_failed": "Modul gagal dibuat. Silakan coba lagi."
   }
 }

@@ -20,6 +20,7 @@ import { DropdownButton } from "../buttons";
 import { BUTTON_VARIANTS_WITHOUT_TEXT } from "../constants";
 import type { TDropdownProps } from "../types";
 import { ModuleButtonContent } from "./button-content";
+import { mergeCreatedModuleValue } from "./helpers";
 import { ModuleOptions } from "./module-options";
 
 type TModuleDropdownBaseProps = TDropdownProps & {
@@ -30,6 +31,7 @@ type TModuleDropdownBaseProps = TDropdownProps & {
   itemClassName?: string;
   moduleIds?: string[];
   onClose?: () => void;
+  onCreateModule?: (name: string) => Promise<string | undefined>;
   onDropdownOpen?: () => void;
   projectId: string | undefined;
   renderByDefault?: boolean;
@@ -64,6 +66,7 @@ export const ModuleDropdownBase = observer(function ModuleDropdownBase(props: TM
     multiple,
     onChange,
     onClose,
+    onCreateModule,
     placeholder = "",
     placement,
     projectId,
@@ -80,6 +83,9 @@ export const ModuleDropdownBase = observer(function ModuleDropdownBase(props: TM
   // refs
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  // latest value, so a create that resolves later does not drop selections made meanwhile
+  const valueRef = useRef(value);
+  valueRef.current = value;
   // popper-js refs
   const [referenceElement, setReferenceElement] = useState<HTMLButtonElement | null>(null);
   // store hooks
@@ -97,6 +103,14 @@ export const ModuleDropdownBase = observer(function ModuleDropdownBase(props: TM
     onChange(val);
     if (!multiple) handleClose();
   };
+
+  const handleCreateModule = onCreateModule
+    ? async (name: string) => {
+        const moduleId = await onCreateModule(name);
+        if (!moduleId) return;
+        dropdownOnChange(mergeCreatedModuleValue(valueRef.current, moduleId, multiple) as string & string[]);
+      }
+    : undefined;
 
   const comboboxProps = {
     value,
@@ -176,6 +190,7 @@ export const ModuleDropdownBase = observer(function ModuleDropdownBase(props: TM
   );
 
   return (
+    // oxlint-disable-next-line jsx_a11y/no-static-element-interactions
     <ComboDropDown
       as="div"
       ref={dropdownRef}
@@ -193,6 +208,7 @@ export const ModuleDropdownBase = observer(function ModuleDropdownBase(props: TM
           multiple={multiple}
           getModuleById={getModuleById}
           moduleIds={moduleIds}
+          onCreateModule={handleCreateModule}
           value={value}
         />
       )}

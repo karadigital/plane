@@ -287,6 +287,13 @@
         "duration": "Duration must be between 1 minute and 24 hours",
         "generic": "Couldn't log time. Please try again."
       }
+    },
+    "branch": {
+      "label": "Create branch",
+      "copy_name": "Copy branch name",
+      "copy_command": "Copy git checkout command",
+      "name_copied": "Branch name copied",
+      "command_copied": "Git command copied"
     }
   },
   "sub_work_item": {
@@ -347,7 +354,15 @@
         "title": "Unable to update work items",
         "message": "State change is not allowed for some work items. Ensure the state change is allowed."
       }
-    }
+    },
+    "selected": "{count, plural, one {# work item selected} other {# work items selected}}",
+    "clear": "Clear selection",
+    "move_to_cycle": "Move to cycle",
+    "move_to_module": "Move to module",
+    "mixed_projects": "Select work items from one project to move them",
+    "no_changes": "The selected work items are already there",
+    "move_success": "{count, plural, one {# work item moved} other {# work items moved}}",
+    "move_failed": "{count, plural, one {# work item could not be moved} other {# work items could not be moved}}"
   },
   "recurring_work_items": {
     "settings": {

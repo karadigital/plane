@@ -317,6 +317,13 @@
         "title": "No shared pages yet",
         "description": "Pages that others have shared with you will appear here."
       }
+    },
+    "add_page": "Add page",
+    "create_error": "Page could not be created. Please try again.",
+    "not_found": {
+      "title": "Page not found",
+      "description": "The page you are trying to access doesn't exist or you don't have permission to view it.",
+      "cta": "View other pages"
     }
   },
   "workspace_cycles": {

@@ -317,6 +317,13 @@
         "title": "尚无共享页面",
         "description": "其他人与您共享的页面将显示在此处。"
       }
+    },
+    "add_page": "添加页面",
+    "create_error": "无法创建页面。请重试。",
+    "not_found": {
+      "title": "未找到页面",
+      "description": "您尝试访问的页面不存在，或者您没有查看权限。",
+      "cta": "查看其他页面"
     }
   },
   "workspace_cycles": {

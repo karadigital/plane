@@ -52,6 +52,7 @@ from plane.db.models import (
     Project,
     UserRecentVisit,
 )
+from plane.utils.cycle_reopen import clear_snapshot_if_reopened
 from plane.utils.analytics_plot import burndown_plot
 from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.utils.host import base_host
@@ -346,7 +347,8 @@ class CycleViewSet(BaseViewSet):
 
         request_data = request.data
 
-        if cycle.end_date is not None and cycle.end_date < timezone.now():
+        was_completed = cycle.end_date is not None and cycle.end_date < timezone.now()
+        if was_completed:
             # Completed cycles may only have their dates (to reopen/extend) or
             # sort order changed. All other fields remain locked.
             allowed_fields = {"start_date", "end_date", "sort_order"}
@@ -360,7 +362,7 @@ class CycleViewSet(BaseViewSet):
 
         serializer = CycleWriteSerializer(cycle, data=request_data, partial=True, context={"project_id": project_id})
         if serializer.is_valid():
-            serializer.save()
+            clear_snapshot_if_reopened(serializer.save(), was_completed)
             cycle = queryset.values(
                 # necessary fields
                 "id",

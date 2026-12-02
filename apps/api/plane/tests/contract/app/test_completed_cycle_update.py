@@ -75,6 +75,65 @@ class TestCompletedCycleUpdate:
         assert completed_cycle.end_date > timezone.now()
 
     @pytest.mark.django_db
+    @pytest.mark.parametrize("client_fixture,url_template", ENDPOINTS)
+    def test_can_move_dates_further_into_the_past(
+        self, request, client_fixture, url_template, workspace, project, completed_cycle
+    ):
+        client = request.getfixturevalue(client_fixture)
+        data = {
+            "start_date": (timezone.now() - timedelta(days=30)).isoformat(),
+            "end_date": (timezone.now() - timedelta(days=20)).isoformat(),
+        }
+
+        response = client.patch(_url(url_template, workspace, project, completed_cycle), data, format="json")
+
+        assert response.status_code == status.HTTP_200_OK, response.data
+        completed_cycle.refresh_from_db()
+        assert completed_cycle.end_date < timezone.now() - timedelta(days=19)
+        assert completed_cycle.start_date < timezone.now() - timedelta(days=29)
+
+    @pytest.mark.django_db
+    @pytest.mark.parametrize("client_fixture,url_template", ENDPOINTS)
+    def test_reopening_clears_the_frozen_progress_snapshot(
+        self, request, client_fixture, url_template, workspace, project, completed_cycle
+    ):
+        # The snapshot is written when a finished cycle's work items are transferred. Once the cycle is
+        # reopened its progress must come from live data again, or the UI keeps showing it as finished.
+        completed_cycle.progress_snapshot = {"total_issues": 3, "completed_issues": 1}
+        completed_cycle.save()
+        client = request.getfixturevalue(client_fixture)
+        data = {
+            "start_date": (timezone.now() - timedelta(days=14)).isoformat(),
+            "end_date": (timezone.now() + timedelta(days=7)).isoformat(),
+        }
+
+        response = client.patch(_url(url_template, workspace, project, completed_cycle), data, format="json")
+
+        assert response.status_code == status.HTTP_200_OK, response.data
+        completed_cycle.refresh_from_db()
+        assert completed_cycle.progress_snapshot == {}
+
+    @pytest.mark.django_db
+    @pytest.mark.parametrize("client_fixture,url_template", ENDPOINTS)
+    def test_moving_dates_within_the_past_keeps_the_snapshot(
+        self, request, client_fixture, url_template, workspace, project, completed_cycle
+    ):
+        snapshot = {"total_issues": 3, "completed_issues": 1}
+        completed_cycle.progress_snapshot = snapshot
+        completed_cycle.save()
+        client = request.getfixturevalue(client_fixture)
+        data = {
+            "start_date": (timezone.now() - timedelta(days=30)).isoformat(),
+            "end_date": (timezone.now() - timedelta(days=20)).isoformat(),
+        }
+
+        response = client.patch(_url(url_template, workspace, project, completed_cycle), data, format="json")
+
+        assert response.status_code == status.HTTP_200_OK, response.data
+        completed_cycle.refresh_from_db()
+        assert completed_cycle.progress_snapshot == snapshot
+
+    @pytest.mark.django_db
     def test_can_change_sort_order(self, session_client, workspace, project, completed_cycle):
         # Only the app endpoint writes sort_order; the v1 CycleUpdateSerializer
         # does not expose it.

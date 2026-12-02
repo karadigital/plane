@@ -287,6 +287,13 @@
         "duration": "La durée doit être comprise entre 1 minute et 24 heures",
         "generic": "Impossible d’enregistrer le temps. Veuillez réessayer."
       }
+    },
+    "branch": {
+      "label": "Créer une branche",
+      "copy_name": "Copier le nom de la branche",
+      "copy_command": "Copier la commande git checkout",
+      "name_copied": "Nom de la branche copié",
+      "command_copied": "Commande git copiée"
     }
   },
   "sub_work_item": {
@@ -347,7 +354,15 @@
         "title": "Impossible de mettre à jour les éléments de travail",
         "message": "Le changement d'état n'est pas autorisé pour certains éléments de travail. Assurez-vous que le changement d'état est autorisé."
       }
-    }
+    },
+    "selected": "{count, plural, one {# élément de travail sélectionné} many {# éléments de travail sélectionnés} other {# éléments de travail sélectionnés}}",
+    "clear": "Effacer la sélection",
+    "move_to_cycle": "Déplacer vers un cycle",
+    "move_to_module": "Déplacer vers un module",
+    "mixed_projects": "Sélectionnez des éléments de travail d’un seul projet pour les déplacer",
+    "no_changes": "Les éléments de travail sélectionnés s’y trouvent déjà",
+    "move_success": "{count, plural, one {# élément de travail déplacé} many {# éléments de travail déplacés} other {# éléments de travail déplacés}}",
+    "move_failed": "{count, plural, one {# élément de travail n’a pas pu être déplacé} many {# éléments de travail n’ont pas pu être déplacés} other {# éléments de travail n’ont pas pu être déplacés}}"
   },
   "recurring_work_items": {
     "settings": {

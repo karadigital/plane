@@ -317,6 +317,13 @@
         "title": "尚無共享頁面",
         "description": "其他人與您共享的頁面會顯示在這裡。"
       }
+    },
+    "add_page": "新增頁面",
+    "create_error": "無法建立頁面。請再試一次。",
+    "not_found": {
+      "title": "找不到頁面",
+      "description": "您嘗試存取的頁面不存在，或者您沒有檢視權限。",
+      "cta": "檢視其他頁面"
     }
   },
   "workspace_cycles": {

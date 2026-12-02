@@ -2,6 +2,8 @@
   "module": {
     "label": "{count, plural, one {モジュール} other {モジュール}}",
     "no_module": "モジュールなし",
-    "select": "モジュールを追加"
+    "select": "モジュールを追加",
+    "create_option": "「{name}」をモジュールに追加",
+    "create_failed": "モジュールを作成できませんでした。もう一度お試しください。"
   }
 }

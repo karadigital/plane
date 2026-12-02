@@ -9,6 +9,7 @@ import { useParams } from "next/navigation";
 // components
 import { useTranslation } from "@plane/i18n";
 import { EmptyStateDetailed } from "@plane/propel/empty-state";
+import { useProfileAddWorkItem } from "@/components/profile/add-work-item-button";
 
 // TODO: If projectViewId changes, everything breaks. Figure out a better way to handle this.
 export const ProfileViewEmptyState = observer(function ProfileViewEmptyState() {
@@ -16,6 +17,7 @@ export const ProfileViewEmptyState = observer(function ProfileViewEmptyState() {
   const { t } = useTranslation();
   // store hooks
   const { profileViewId } = useParams();
+  const { isVisible: canAddWorkItem, openCreateModal } = useProfileAddWorkItem();
 
   if (!profileViewId) return null;
 
@@ -24,6 +26,9 @@ export const ProfileViewEmptyState = observer(function ProfileViewEmptyState() {
       assetKey="work-item"
       title={t(`profile.empty_state.${profileViewId.toString()}.title`)}
       description={t(`profile.empty_state.${profileViewId.toString()}.description`)}
+      actions={
+        canAddWorkItem ? [{ label: t("add_work_item"), onClick: openCreateModal, variant: "primary" }] : undefined
+      }
     />
   );
 });

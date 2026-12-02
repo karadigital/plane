@@ -27,7 +27,8 @@ import { PageTabNavigation } from "../list/tab-navigation";
 
 type Props = {
   pageType: TPageNavigationTabs;
-  projectId: string;
+  /** omitted for workspace pages */
+  projectId?: string;
   storeType: EPageStoreType;
   workspaceSlug: string;
 };
