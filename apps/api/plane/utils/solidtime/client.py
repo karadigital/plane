@@ -34,13 +34,15 @@ class SolidtimeError(Exception):
     """A solidtime failure the API can report to the user.
 
     ``code`` is one of: not_configured, member_not_found, project_not_found,
-    unavailable, invalid_request.
+    unavailable, invalid_request. ``key`` is solidtime's machine-readable error key from a 400
+    body (e.g. ``invitation_for_the_email_already_exists``), when it sent one.
     """
 
-    def __init__(self, code: str, message: str):
+    def __init__(self, code: str, message: str, key: str | None = None):
         super().__init__(message)
         self.code = code
         self.message = message
+        self.key = key
 
 
 def _format_datetime(value: datetime) -> str:
@@ -99,7 +101,8 @@ class SolidtimeClient:
 
         if response.status_code >= 400:
             message = body.get("message") if isinstance(body, dict) else None
-            raise SolidtimeError("invalid_request", message or "The Time app rejected the request.")
+            key = body.get("key") if isinstance(body, dict) else None
+            raise SolidtimeError("invalid_request", message or "The Time app rejected the request.", key=key)
 
         return body
 
@@ -120,6 +123,9 @@ class SolidtimeClient:
     def invalidate_projects_cache(self) -> None:
         cache.delete(self._cache_key("projects"))
 
+    def invalidate_members_cache(self) -> None:
+        cache.delete(self._cache_key("members"))
+
     def _cached(self, name: str, fetch) -> list[dict]:
         key = self._cache_key(name)
         rows = cache.get(key)
@@ -130,6 +136,10 @@ class SolidtimeClient:
 
     def list_members(self) -> list[dict]:
         return self._cached("members", lambda: self._list_all_pages("/members"))
+
+    def create_invitation(self, email: str, role: str) -> None:
+        """Invite ``email`` to the organization; solidtime emails the invitation (204, no body)."""
+        self._request("POST", "/invitations", json={"email": email.strip().lower(), "role": role})
 
     def list_projects(self) -> list[dict]:
         return self._cached("projects", lambda: self._list_all_pages("/projects"))

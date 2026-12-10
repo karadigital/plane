@@ -21,6 +21,7 @@ from plane.app.permissions import WorkspaceUserPermission
 from plane.db.models import Project, ProjectMember, ProjectUserProperty, WorkspaceMember
 from plane.bgtasks.project_add_user_email_task import project_add_user_email
 from plane.utils.host import base_host
+from plane.utils.solidtime.signals import enqueue_member_sync
 from plane.app.permissions.base import allow_permission, ROLE
 
 
@@ -148,6 +149,8 @@ class ProjectMemberViewSet(BaseViewSet):
             )
             for project_member in project_members
         ]
+        # bulk_create/bulk_update fire no post_save, so invite the members to Time here.
+        enqueue_member_sync(member.get("member_id") for member in members)
         # Serialize the project members
         serializer = ProjectMemberRoleSerializer(project_members, many=True)
         # Return the serialized data

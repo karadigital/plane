@@ -172,6 +172,8 @@ class TestReconcile:
 
         result = reconcile_solidtime(dry_run=True, pause_seconds=0)
 
+        # Beat-style run with SOLIDTIME_MEMBER_SYNC_ENABLED off (default): no members pass.
+        assert "__members__" not in result
         assert result == {"SP": stats, "SEC": {"error": "down"}}
         assert reconcile.call_args.kwargs == {"dry_run": True, "pause_seconds": 0}
 

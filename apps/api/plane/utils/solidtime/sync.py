@@ -32,6 +32,10 @@ def sync_enabled() -> bool:
     )
 
 
+def member_sync_enabled() -> bool:
+    return sync_enabled() and bool(getattr(settings, "SOLIDTIME_MEMBER_SYNC_ENABLED", False))
+
+
 def get_sync_client(require_enabled: bool = True) -> SolidtimeClient | None:
     """The client for syncing, or None. ``require_enabled=False`` is for the operator's
     ``solidtime_reconcile`` command, which must work before SOLIDTIME_SYNC_ENABLED is turned on
