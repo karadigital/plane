@@ -21,4 +21,9 @@ export const getProjectFormValues = (): Partial<IProject> => ({
   name: "",
   network: 2,
   project_lead: null,
+  // Features switched on for every new project; Intake stays off.
+  cycle_view: true,
+  module_view: true,
+  issue_views_view: true,
+  page_view: true,
 });
