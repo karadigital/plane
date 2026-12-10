@@ -20,6 +20,7 @@ from .sync import (
     get_sync_client,
     reconcile_project,
     rename_project_identifier,
+    member_sync_enabled,
     sync_enabled,
     sync_issue_task,
 )
@@ -41,6 +42,7 @@ __all__ = [
     "get_sync_client",
     "reconcile_project",
     "rename_project_identifier",
+    "member_sync_enabled",
     "sync_enabled",
     "sync_issue_task",
 ]

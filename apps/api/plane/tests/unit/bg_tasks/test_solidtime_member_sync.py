@@ -28,7 +28,9 @@ def project(db, workspace, create_user):
 
 @pytest.fixture
 def scoped(settings, workspace, mocker):
+    settings.SOLIDTIME_SYNC_ENABLED = True
     settings.SOLIDTIME_SYNC_WORKSPACE_SLUG = workspace.slug
+    settings.SOLIDTIME_MEMBER_SYNC_ENABLED = True
     client = mocker.MagicMock()
     mocker.patch.object(tasks, "get_sync_client", return_value=client)
     return client
@@ -52,6 +54,8 @@ class TestMemberEmailsForSync:
         _member(Project.objects.create(name="O", identifier="O", workspace=other_ws), _user("other@x.co"))
         second = Project.objects.create(name="Second", identifier="SEC", workspace=workspace)
         _member(second, active)
+        guest = _user("guest@x.co")
+        ProjectMember.objects.create(project=project, workspace=workspace, member=guest, role=5)
 
         assert member_emails_for_sync() == ["active@x.co"]
 
@@ -79,6 +83,15 @@ class TestSyncMembersTask:
 
         assert result == {"a@x.co": "invited"}
         ensure.assert_called_once_with(scoped, "a@x.co")
+
+    def test_skips_when_member_sync_flag_off(self, scoped, settings, project, mocker):
+        settings.SOLIDTIME_MEMBER_SYNC_ENABLED = False
+        user = _user("a@x.co")
+        _member(project, user)
+        ensure = mocker.patch.object(tasks, "ensure_member")
+
+        assert sync_members_to_solidtime.apply(args=[[str(user.id)]]).get() is None
+        ensure.assert_not_called()
 
     def test_skips_when_sync_disabled(self, settings, workspace, project, mocker):
         mocker.patch.object(tasks, "get_sync_client", return_value=None)
@@ -122,6 +135,7 @@ class TestAddMembersEndpointEnqueues:
         self, session_client, settings, workspace, project, create_user, mocker, django_capture_on_commit_callbacks
     ):
         settings.SOLIDTIME_SYNC_ENABLED = True
+        settings.SOLIDTIME_MEMBER_SYNC_ENABLED = True
         settings.SOLIDTIME_SYNC_WORKSPACE_SLUG = workspace.slug
         ProjectMember.objects.create(project=project, workspace=workspace, member=create_user, role=20)
         new = _user("new@x.co")
@@ -199,6 +213,26 @@ class TestReconcileMembers:
 
         assert "__members__" not in results
         members.assert_not_called()
+
+    def test_beat_run_skips_members_pass_when_flag_off(self, scoped, settings, project, mocker):
+        settings.SOLIDTIME_MEMBER_SYNC_ENABLED = False
+        mocker.patch.object(tasks, "reconcile_project", return_value={"project": "existing"})
+        members = mocker.patch.object(tasks, "reconcile_members")
+
+        results = tasks.reconcile_solidtime()
+
+        assert "__members__" not in results
+        members.assert_not_called()
+
+    def test_operator_run_includes_members_pass_even_when_flag_off(self, scoped, settings, project, mocker):
+        settings.SOLIDTIME_MEMBER_SYNC_ENABLED = False
+        mocker.patch.object(tasks, "reconcile_project", return_value={"project": "existing"})
+        members = mocker.patch.object(tasks, "reconcile_members", return_value={"invited": 0})
+
+        results = tasks.reconcile_solidtime(dry_run=True, require_enabled=False)
+
+        assert results["__members__"] == {"invited": 0}
+        members.assert_called_once()
 
     def test_reconcile_solidtime_reports_members_error(self, scoped, project, mocker):
         mocker.patch.object(tasks, "reconcile_project", return_value={"project": "existing"})

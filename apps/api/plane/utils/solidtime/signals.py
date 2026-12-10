@@ -21,7 +21,7 @@ from django.dispatch import receiver
 # Module imports
 from plane.db.models import Issue, Project, ProjectMember
 
-from .sync import sync_enabled
+from .sync import member_sync_enabled, sync_enabled
 
 ISSUE_SYNC_FIELDS = {"name", "project_id", "sequence_id", "is_draft"}
 
@@ -61,7 +61,7 @@ def enqueue_member_sync(user_ids: Iterable) -> None:
 
     Call it from code that adds project members with bulk_create/bulk_update, which fire no signals.
     """
-    if not sync_enabled():
+    if not member_sync_enabled():
         return
     ids = sorted({str(user_id) for user_id in user_ids if user_id})
     if not ids:

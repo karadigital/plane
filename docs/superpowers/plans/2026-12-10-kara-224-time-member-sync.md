@@ -105,6 +105,12 @@
 
 ---
 
-## Deployment note
+## Deployment note (updated after final review)
 
-No new env. With `SOLIDTIME_SYNC_ENABLED=1` already on, invitations start immediately for newly added project members; run `python manage.py solidtime_reconcile --dry-run` first to see how many existing members would be invited, then without `--dry-run` to backfill. Invited users receive solidtime's invitation email and must accept it (solidtime offers no API to add a member without consent).
+Member sync is behind a new flag `SOLIDTIME_MEMBER_SYNC_ENABLED` (default off), on top of `SOLIDTIME_SYNC_ENABLED`. Only project members with role Member/Admin are invited (guests are excluded: a solidtime employee can see every public project and task name). The solidtime token must belong to an owner/admin (only they have `invitations:create`).
+
+1. `python manage.py solidtime_reconcile --dry-run` — check the `members:` line (`would_invite=N`).
+2. `python manage.py solidtime_reconcile` — backfill invitations (the command runs the members pass even while the flag is off; `--skip-members` to opt out).
+3. Set `SOLIDTIME_MEMBER_SYNC_ENABLED=1` and restart API + worker + beat: new project members are invited immediately, and the daily reconcile catches the rest.
+
+Invited users receive solidtime's invitation email and must open it (solidtime offers no API to add a member without consent).

@@ -15,6 +15,7 @@ from celery import shared_task
 from django.conf import settings
 
 # Module imports
+from plane.app.permissions import ROLE
 from plane.db.models import Issue, Project, ProjectMember
 from plane.utils.exception_logger import log_exception
 from plane.utils.solidtime import (
@@ -22,6 +23,7 @@ from plane.utils.solidtime import (
     ensure_member,
     ensure_project,
     get_sync_client,
+    member_sync_enabled,
     reconcile_project,
     rename_project_identifier,
     sync_issue_task,
@@ -43,9 +45,13 @@ def issues_for_sync(project):
 
 
 def member_emails_for_sync(user_ids: Iterable | None = None) -> list[str]:
-    """Distinct lower-cased emails of real, active members of live projects in the synced workspace."""
+    """Distinct lower-cased emails of real, active members of live projects in the synced workspace.
+
+    Guests are left out: a solidtime employee can see every public project and task name.
+    """
     members = ProjectMember.objects.filter(
         is_active=True,
+        role__gte=ROLE.MEMBER.value,
         workspace__slug=settings.SOLIDTIME_SYNC_WORKSPACE_SLUG,
         project__archived_at__isnull=True,
         project__deleted_at__isnull=True,
@@ -108,7 +114,7 @@ def sync_project_to_solidtime(self, project_id: str, old_identifier: str | None 
 @shared_task(bind=True, max_retries=MAX_RETRIES)
 def sync_members_to_solidtime(self, user_ids: list[str]):
     """Invite these Plane users to the Time organization if they belong to a synced project."""
-    client = get_sync_client()
+    client = get_sync_client() if member_sync_enabled() else None
     if client is None:
         return None
     results: dict[str, str] = {}
@@ -200,7 +206,8 @@ def reconcile_solidtime(
             log_exception(e, warning=True)
             results[project.identifier] = {"error": e.message}
 
-    if include_members and not project_identifier:
+    # The beat run needs SOLIDTIME_MEMBER_SYNC_ENABLED; the operator's command (require_enabled=False) does not.
+    if include_members and not project_identifier and (not require_enabled or member_sync_enabled()):
         try:
             results["__members__"] = reconcile_members(client, dry_run=dry_run, pause_seconds=pause_seconds)
         except SolidtimeError as e:

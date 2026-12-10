@@ -154,13 +154,23 @@ class TestProjectSignal:
 
 
 @pytest.fixture
-def member_delay(mocker):
+def member_delay(mocker, settings):
+    settings.SOLIDTIME_MEMBER_SYNC_ENABLED = True
     return mocker.patch(f"{TASKS}.sync_members_to_solidtime.delay")
 
 
 @pytest.mark.unit
 @pytest.mark.django_db
 class TestProjectMemberSignal:
+    def test_member_sync_flag_off_does_not_enqueue(
+        self, sync_on, project, create_user, member_delay, django_capture_on_commit_callbacks
+    ):
+        sync_on.SOLIDTIME_MEMBER_SYNC_ENABLED = False
+        with django_capture_on_commit_callbacks(execute=True):
+            ProjectMember.objects.create(project=project, workspace=project.workspace, member=create_user, role=20)
+
+        member_delay.assert_not_called()
+
     def test_new_project_member_enqueues(
         self, sync_on, project, create_user, member_delay, django_capture_on_commit_callbacks
     ):
