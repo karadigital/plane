@@ -50,6 +50,42 @@ class TestProjectListCreateAPIEndpoint:
         return f"/api/v1/workspaces/{workspace_slug}/projects/"
 
     @pytest.mark.django_db
+    def test_create_project_copies_template_states(self, api_key_client, workspace, create_user, settings):
+        template = Project.objects.create(name="Template", identifier="TPL", workspace=workspace)
+        State.objects.bulk_create(  # bulk_create: State.save() would rewrite sequence
+            [
+                State(
+                    project=template,
+                    workspace=workspace,
+                    name="Backlog",
+                    color="#60646C",
+                    group="backlog",
+                    default=True,
+                    sequence=15000,
+                ),
+                State(
+                    project=template,
+                    workspace=workspace,
+                    name="In Review",
+                    color="#fb923c",
+                    group="started",
+                    sequence=43750,
+                    description="Being checked",
+                ),
+            ]
+        )
+        settings.PROJECT_STATE_TEMPLATE_ID = str(template.id)
+
+        response = api_key_client.post(
+            self.get_url(workspace.slug), {"name": "Fresh", "identifier": "FRSH"}, format="json"
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED, response.data
+        created = State.all_state_objects.filter(project_id=response.data["id"]).order_by("sequence")
+        assert list(created.values_list("name", "description")) == [("Backlog", ""), ("In Review", "Being checked")]
+        assert State.objects.filter(project=template).count() == 2
+
+    @pytest.mark.django_db
     def test_create_project_with_lead_as_creator(self, api_key_client, workspace, create_user):
         """Regression for the ghost-create bug.
 

@@ -8,6 +8,7 @@ import uuid
 from django.utils import timezone
 
 from plane.db.models import (
+    DEFAULT_STATES,
     Project,
     ProjectMember,
     ProjectUserProperty,
@@ -227,6 +228,56 @@ class TestProjectAPIPost(TestProjectBase):
         response_data = response.json()
         assert response_data["description"] == project_data["description"]
         assert response_data["network"] == project_data["network"]
+
+    @pytest.mark.django_db
+    def test_create_project_copies_template_states(self, session_client, workspace, create_user, settings):
+        template = Project.objects.create(name="Template", identifier="TPL", workspace=workspace)
+        State.objects.bulk_create(  # bulk_create: State.save() would rewrite sequence
+            [
+                State(
+                    project=template,
+                    workspace=workspace,
+                    name="Backlog",
+                    color="#60646C",
+                    group="backlog",
+                    default=True,
+                    sequence=15000,
+                ),
+                State(
+                    project=template,
+                    workspace=workspace,
+                    name="In Review",
+                    color="#fb923c",
+                    group="started",
+                    sequence=43750,
+                    description="Being checked",
+                ),
+            ]
+        )
+        settings.PROJECT_STATE_TEMPLATE_ID = str(template.id)
+
+        response = session_client.post(
+            self.get_project_url(workspace.slug), {"name": "Fresh", "identifier": "FRSH"}, format="json"
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        created = State.all_state_objects.filter(project_id=response.data["id"]).order_by("sequence")
+        assert list(created.values_list("name", "description")) == [("Backlog", ""), ("In Review", "Being checked")]
+        assert State.objects.filter(project=template).count() == 2
+
+    @pytest.mark.django_db
+    def test_create_project_without_template_keeps_default_states(
+        self, session_client, workspace, create_user, settings
+    ):
+        settings.PROJECT_STATE_TEMPLATE_ID = ""
+
+        response = session_client.post(
+            self.get_project_url(workspace.slug), {"name": "Fresh", "identifier": "FRSH"}, format="json"
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        created = State.all_state_objects.filter(project_id=response.data["id"]).order_by("sequence")
+        assert list(created.values_list("name", flat=True)) == [state["name"] for state in DEFAULT_STATES]
 
 
 @pytest.mark.contract

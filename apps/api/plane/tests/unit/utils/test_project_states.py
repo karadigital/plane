@@ -24,9 +24,7 @@ def template(workspace, create_user):
 
 def _seed(project, *specs):
     # bulk_create: State.save() rewrites `sequence` to max+15000 on insert.
-    State.all_state_objects.bulk_create(
-        [State(project=project, workspace=project.workspace, **spec) for spec in specs]
-    )
+    State.all_state_objects.bulk_create([State(project=project, workspace=project.workspace, **spec) for spec in specs])
 
 
 @pytest.mark.unit
