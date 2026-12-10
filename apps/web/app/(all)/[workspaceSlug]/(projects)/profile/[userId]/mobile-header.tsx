@@ -99,10 +99,10 @@ export const ProfileIssuesMobileHeader = observer(function ProfileIssuesMobileHe
         closeOnSelect
       >
         {ISSUE_LAYOUTS.map((layout, index) => {
-          if (layout.key === "spreadsheet" || layout.key === "gantt_chart" || layout.key === "calendar") return;
+          if (layout.key === "spreadsheet" || layout.key === "calendar") return;
           return (
             <CustomMenu.MenuItem
-              key={index}
+              key={layout.key}
               onClick={() => {
                 handleLayoutChange(ISSUE_LAYOUTS[index].key);
               }}
