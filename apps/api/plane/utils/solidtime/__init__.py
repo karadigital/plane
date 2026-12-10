@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 from .client import SolidtimeClient, SolidtimeError
+from .members import ensure_member
 from .service import (
     find_member,
     find_project,
@@ -26,6 +27,7 @@ from .sync import (
 __all__ = [
     "SolidtimeClient",
     "SolidtimeError",
+    "ensure_member",
     "find_member",
     "find_project",
     "find_task",
