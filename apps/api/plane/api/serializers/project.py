@@ -158,6 +158,10 @@ class ProjectCreateSerializer(BaseSerializer):
                 },
             }
 
+        # Features on for every new project unless the client says otherwise; Intake stays off.
+        for feature in ("cycle_view", "module_view", "issue_views_view", "page_view"):
+            validated_data.setdefault(feature, True)
+
         project = Project.objects.create(**validated_data, workspace_id=self.context["workspace_id"])
         return project
 

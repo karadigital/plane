@@ -50,6 +50,32 @@ class TestProjectListCreateAPIEndpoint:
         return f"/api/v1/workspaces/{workspace_slug}/projects/"
 
     @pytest.mark.django_db
+    def test_create_project_enables_default_features(self, api_key_client, workspace, create_user):
+        response = api_key_client.post(
+            self.get_url(workspace.slug), {"name": "Feat", "identifier": "FEAT"}, format="json"
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED, response.data
+        project = Project.objects.get(id=response.data["id"])
+        assert (project.cycle_view, project.module_view, project.issue_views_view, project.page_view) == (
+            True,
+            True,
+            True,
+            True,
+        )
+        assert project.intake_view is False
+
+    @pytest.mark.django_db
+    def test_create_project_respects_explicit_feature_flags(self, api_key_client, workspace, create_user):
+        payload = {"name": "Off", "identifier": "OFF", "cycle_view": False, "module_view": False}
+
+        response = api_key_client.post(self.get_url(workspace.slug), payload, format="json")
+
+        assert response.status_code == status.HTTP_201_CREATED, response.data
+        project = Project.objects.get(id=response.data["id"])
+        assert (project.cycle_view, project.module_view, project.issue_views_view) == (False, False, True)
+
+    @pytest.mark.django_db
     def test_create_project_copies_template_states(self, api_key_client, workspace, create_user, settings):
         template = Project.objects.create(name="Template", identifier="TPL", workspace=workspace)
         State.objects.bulk_create(  # bulk_create: State.save() would rewrite sequence
