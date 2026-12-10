@@ -283,3 +283,36 @@ class TestSolidtimeClientAggregate:
         client, _ = _client(_response(body={"data": {"seconds": 0, "grouped_data": []}}))
 
         assert client.aggregate_seconds_by_task("p1") == {}
+
+
+@pytest.mark.unit
+class TestSolidtimeClientInvitations:
+    def test_create_invitation_posts_email_and_role(self):
+        client, session = _client(_response(204))
+
+        assert client.create_invitation(" A@X.co ", "employee") is None
+
+        args, kwargs = session.request.call_args
+        assert args == ("POST", f"{BASE}/invitations")
+        assert kwargs["json"] == {"email": "a@x.co", "role": "employee"}
+
+    def test_error_key_is_kept_from_400_body(self):
+        body = {"error": True, "key": "invitation_for_the_email_already_exists", "message": "m"}
+        client, _ = _client(_response(400, body))
+
+        with pytest.raises(SolidtimeError) as excinfo:
+            client.create_invitation("a@x.co", "employee")
+
+        assert excinfo.value.code == "invalid_request"
+        assert excinfo.value.key == "invitation_for_the_email_already_exists"
+        assert excinfo.value.message == "m"
+
+    def test_invalidate_members_cache_forces_refetch(self):
+        page = {"data": [{"id": "x"}], "meta": {"current_page": 1, "last_page": 1}}
+        client, session = _client(_response(body=page), _response(body=page))
+
+        client.list_members()
+        client.invalidate_members_cache()
+        client.list_members()
+
+        assert session.request.call_count == 2

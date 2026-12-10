@@ -5,7 +5,7 @@
 import pytest
 from django.db import transaction
 
-from plane.db.models import Issue, Project, State
+from plane.db.models import Issue, Project, ProjectMember, State
 
 TASKS = "plane.bgtasks.solidtime_sync_task"
 
@@ -151,3 +151,49 @@ class TestProjectSignal:
             loaded.save()
 
         project_delay.assert_not_called()
+
+
+@pytest.fixture
+def member_delay(mocker, settings):
+    settings.SOLIDTIME_MEMBER_SYNC_ENABLED = True
+    return mocker.patch(f"{TASKS}.sync_members_to_solidtime.delay")
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+class TestProjectMemberSignal:
+    def test_member_sync_flag_off_does_not_enqueue(
+        self, sync_on, project, create_user, member_delay, django_capture_on_commit_callbacks
+    ):
+        sync_on.SOLIDTIME_MEMBER_SYNC_ENABLED = False
+        with django_capture_on_commit_callbacks(execute=True):
+            ProjectMember.objects.create(project=project, workspace=project.workspace, member=create_user, role=20)
+
+        member_delay.assert_not_called()
+
+    def test_new_project_member_enqueues(
+        self, sync_on, project, create_user, member_delay, django_capture_on_commit_callbacks
+    ):
+        with django_capture_on_commit_callbacks(execute=True):
+            ProjectMember.objects.create(project=project, workspace=project.workspace, member=create_user, role=20)
+
+        member_delay.assert_called_once_with([str(create_user.id)])
+
+    def test_inactive_member_does_not_enqueue(
+        self, sync_on, project, create_user, member_delay, django_capture_on_commit_callbacks
+    ):
+        with django_capture_on_commit_callbacks(execute=True):
+            ProjectMember.objects.create(
+                project=project, workspace=project.workspace, member=create_user, role=20, is_active=False
+            )
+
+        member_delay.assert_not_called()
+
+    def test_sync_off_does_not_enqueue(
+        self, settings, project, create_user, member_delay, django_capture_on_commit_callbacks
+    ):
+        settings.SOLIDTIME_SYNC_ENABLED = False
+        with django_capture_on_commit_callbacks(execute=True):
+            ProjectMember.objects.create(project=project, workspace=project.workspace, member=create_user, role=20)
+
+        member_delay.assert_not_called()

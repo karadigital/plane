@@ -44,7 +44,7 @@ if SECRET_KEY in _INSECURE_SECRET_KEYS:
         "This makes your installation vulnerable to session forgery, CSRF bypass, and "
         "password-reset token forging. Set a unique SECRET_KEY before deploying to production. "
         "Generate one with: "
-        "python3 -c \"from django.utils.crypto import get_random_secret_key; print(get_random_secret_key())\""
+        'python3 -c "from django.utils.crypto import get_random_secret_key; print(get_random_secret_key())"'
     )
 
 # SECURITY WARNING: don't run with debug turned on in production!
@@ -74,9 +74,7 @@ for _cidr in _webhook_allowed_ips_raw.split(","):
 # Example: "silo,silo.namespace.svc.cluster.local,internal-api.lan"
 _webhook_allowed_hosts_raw = os.environ.get("WEBHOOK_ALLOWED_HOSTS", "")
 WEBHOOK_ALLOWED_HOSTS = [
-    _host.strip().rstrip(".").lower()
-    for _host in _webhook_allowed_hosts_raw.split(",")
-    if _host.strip()
+    _host.strip().rstrip(".").lower() for _host in _webhook_allowed_hosts_raw.split(",") if _host.strip()
 ]
 
 # Webhook disallowed domains — comma-separated hostnames. Webhooks targeting
@@ -85,9 +83,7 @@ WEBHOOK_ALLOWED_HOSTS = [
 # for self-hosted deployments; set to e.g. "plane.so" to block specific domains.
 _webhook_disallowed_domains_raw = os.environ.get("WEBHOOK_DISALLOWED_DOMAINS", "")
 WEBHOOK_DISALLOWED_DOMAINS = [
-    _d.strip().rstrip(".").lower()
-    for _d in _webhook_disallowed_domains_raw.split(",")
-    if _d.strip()
+    _d.strip().rstrip(".").lower() for _d in _webhook_disallowed_domains_raw.split(",") if _d.strip()
 ]
 
 # Allowed Hosts
@@ -369,6 +365,12 @@ SOLIDTIME_ORGANIZATION_ID = os.environ.get("SOLIDTIME_ORGANIZATION_ID", "")
 SOLIDTIME_SYNC_ENABLED = os.environ.get("SOLIDTIME_SYNC_ENABLED", "0").lower() in ("1", "true", "yes")
 SOLIDTIME_SYNC_WORKSPACE_SLUG = os.environ.get("SOLIDTIME_SYNC_WORKSPACE_SLUG", "")
 SOLIDTIME_DEFAULT_CLIENT_ID = os.environ.get("SOLIDTIME_DEFAULT_CLIENT_ID", "")
+# Invite project members (role Member/Admin) to the solidtime organization. Off by default: run
+# `solidtime_reconcile --dry-run` and the backfill first. The token must be a solidtime owner/admin.
+SOLIDTIME_MEMBER_SYNC_ENABLED = os.environ.get("SOLIDTIME_MEMBER_SYNC_ENABLED", "0").lower() in ("1", "true", "yes")
+
+# Project whose states are copied into every new project in the same workspace; empty = Plane defaults.
+PROJECT_STATE_TEMPLATE_ID = os.environ.get("PROJECT_STATE_TEMPLATE_ID", "")
 
 # Analytics
 ANALYTICS_SECRET_KEY = os.environ.get("ANALYTICS_SECRET_KEY", False)
