@@ -7,6 +7,7 @@
 import { action, observable, makeObservable, computed, override, runInAction } from "mobx";
 // base class
 import type {
+  IBlockUpdateDependencyData,
   TIssue,
   TLoader,
   IssuePaginationOptions,
@@ -82,6 +83,7 @@ export class ProfileIssues extends BaseIssuesStore implements IProfileIssues {
       fetchNextIssues: action,
       fetchIssuesWithExistingPagination: action,
       createIssue: override,
+      updateIssueDates: override,
     });
     // filter store
     this.issueFilterStore = issueFilterStore;
@@ -124,6 +126,20 @@ export class ProfileIssues extends BaseIssuesStore implements IProfileIssues {
     if (shouldUpdateList && belongsToProfileView(response, this.currentView, this.rootIssueStore.userId))
       this.updateIssueList(response, undefined, EIssueGroupedAction.ADD);
     return response;
+  }
+
+  /**
+   * The profile page has no route project, so dates are saved per item project.
+   * Each project call does its own optimistic update and rollback; items with no known project are skipped.
+   */
+  async updateIssueDates(workspaceSlug: string, updates: IBlockUpdateDependencyData[], projectId?: string) {
+    if (projectId) return super.updateIssueDates(workspaceSlug, updates, projectId);
+    const byProject: Record<string, IBlockUpdateDependencyData[]> = {};
+    for (const update of updates) {
+      const issueProjectId = this.rootIssueStore.issues.getIssueById(update.id)?.project_id;
+      if (issueProjectId) (byProject[issueProjectId] ??= []).push(update);
+    }
+    await Promise.all(Object.entries(byProject).map(([pid, list]) => super.updateIssueDates(workspaceSlug, list, pid)));
   }
 
   /** */
