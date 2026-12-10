@@ -8,7 +8,7 @@
 from django.core.management import BaseCommand, CommandError
 
 # Module imports
-from plane.bgtasks.solidtime_sync_task import reconcile_solidtime
+from plane.bgtasks.solidtime_sync_task import MEMBER_COUNTERS, reconcile_solidtime
 from plane.utils.solidtime import get_sync_client
 
 COUNTERS = ("created", "renamed", "unchanged", "errors")
@@ -26,6 +26,11 @@ class Command(BaseCommand):
             type=str,
             default=None,
             help="Old identifier: rename [OLD-N] tasks to the project's current identifier first (needs --project)",
+        )
+        parser.add_argument(
+            "--skip-members",
+            action="store_true",
+            help="Do not invite project members missing from the Time organization",
         )
 
     def handle(self, *args, **options):
@@ -47,7 +52,9 @@ class Command(BaseCommand):
             pause_seconds=options["pause"],
             rename_from=rename_from,
             require_enabled=False,
+            include_members=not options["skip_members"],
         )
+        members = results.pop("__members__", None)
 
         totals = dict.fromkeys(COUNTERS, 0)
         for identifier, stats in results.items():
@@ -76,4 +83,9 @@ class Command(BaseCommand):
                     f"  ! {identifier}: {sum(other.values())} task(s) use another prefix ({listed}). "
                     f"If the identifier was changed, run: {hints}"
                 )
+        if members is not None:
+            if "error" in members:
+                self.stdout.write(f"members: ERROR {members['error']}")
+            else:
+                self.stdout.write("members: " + " ".join(f"{key}={members[key]}" for key in MEMBER_COUNTERS))
         self.stdout.write("Total: " + " ".join(f"{key}={totals[key]}" for key in COUNTERS))

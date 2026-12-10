@@ -5,7 +5,8 @@
 """Celery tasks that keep solidtime projects, tasks and members in step with Plane (KARA-220, KARA-224)."""
 
 # Python imports
-from collections.abc import Iterable
+import time
+from collections.abc import Callable, Iterable
 
 # Third party imports
 from celery import shared_task
@@ -122,6 +123,36 @@ def sync_members_to_solidtime(self, user_ids: list[str]):
     return results
 
 
+MEMBER_COUNTERS = ("member", "invited", "already_invited", "would_invite", "errors")
+
+
+def reconcile_members(
+    client,
+    *,
+    dry_run: bool = False,
+    pause_seconds: float = 0.0,
+    sleep: Callable[[float], None] = time.sleep,
+) -> dict:
+    """Invite every member of a synced project who is not in the Time organization yet.
+
+    An outage raises (the caller reports it); any other solidtime error is counted and skipped.
+    """
+    stats = dict.fromkeys(MEMBER_COUNTERS, 0)
+    for email in member_emails_for_sync():
+        try:
+            result = ensure_member(client, email, dry_run=dry_run)
+        except SolidtimeError as e:
+            if e.code == "unavailable":
+                raise
+            log_exception(e, warning=True)
+            stats["errors"] += 1
+            continue
+        stats[result] += 1
+        if result == "invited" and pause_seconds > 0:
+            sleep(pause_seconds)
+    return stats
+
+
 @shared_task
 def reconcile_solidtime(
     project_identifier: str | None = None,
@@ -129,12 +160,16 @@ def reconcile_solidtime(
     pause_seconds: float = WRITE_PAUSE_SECONDS,
     rename_from: str | None = None,
     require_enabled: bool = True,
+    include_members: bool = True,
 ):
     """Daily safety net and cutover backfill: per-project stats keyed by identifier.
 
     ``rename_from`` (needs ``project_identifier``) first renames ``[OLD-N]`` tasks left by an
     identifier change that happened before the sync existed. In a dry run the reconcile is
     skipped, because it would still see the old names.
+
+    A full run (no ``project_identifier``) with ``include_members`` also invites project members
+    missing from the Time organization; its stats are under ``"__members__"``.
     """
     if rename_from and not project_identifier:
         raise ValueError("rename_from needs project_identifier")
@@ -164,4 +199,11 @@ def reconcile_solidtime(
         except SolidtimeError as e:
             log_exception(e, warning=True)
             results[project.identifier] = {"error": e.message}
+
+    if include_members and not project_identifier:
+        try:
+            results["__members__"] = reconcile_members(client, dry_run=dry_run, pause_seconds=pause_seconds)
+        except SolidtimeError as e:
+            log_exception(e, warning=True)
+            results["__members__"] = {"error": e.message}
     return results

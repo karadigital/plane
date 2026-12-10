@@ -172,6 +172,7 @@ class TestReconcile:
 
         result = reconcile_solidtime(dry_run=True, pause_seconds=0)
 
+        assert result.pop("__members__")["errors"] == 0
         assert result == {"SP": stats, "SEC": {"error": "down"}}
         assert reconcile.call_args.kwargs == {"dry_run": True, "pause_seconds": 0}
 

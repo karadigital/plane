@@ -8,7 +8,7 @@ import pytest
 from celery.exceptions import Retry
 
 from plane.bgtasks import solidtime_sync_task as tasks
-from plane.bgtasks.solidtime_sync_task import member_emails_for_sync, sync_members_to_solidtime
+from plane.bgtasks.solidtime_sync_task import member_emails_for_sync, reconcile_members, sync_members_to_solidtime
 from plane.db.models import Project, ProjectMember, User, Workspace, WorkspaceMember
 from plane.utils.solidtime import SolidtimeError
 
@@ -137,3 +137,74 @@ class TestAddMembersEndpointEnqueues:
 
         assert response.status_code == 201, response.data
         delay.assert_called_once_with([str(new.id)])
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+class TestReconcileMembers:
+    def test_counts_and_invites_missing_members(self, scoped, project, mocker):
+        _member(project, _user("old@x.co"))
+        _member(project, _user("new@x.co"))
+        scoped.list_members.return_value = [{"id": "m1", "email": "old@x.co", "is_placeholder": False}]
+        sleep = mocker.MagicMock()
+
+        stats = reconcile_members(scoped, pause_seconds=0.5, sleep=sleep)
+
+        assert stats == {"member": 1, "invited": 1, "already_invited": 0, "would_invite": 0, "errors": 0}
+        scoped.create_invitation.assert_called_once_with("new@x.co", "employee")
+        sleep.assert_called_once_with(0.5)
+
+    def test_dry_run_never_invites(self, scoped, project):
+        _member(project, _user("new@x.co"))
+        scoped.list_members.return_value = []
+
+        stats = reconcile_members(scoped, dry_run=True)
+
+        assert stats["would_invite"] == 1
+        scoped.create_invitation.assert_not_called()
+
+    def test_invalid_request_counts_as_error_and_continues(self, scoped, project):
+        _member(project, _user("a@x.co"))
+        _member(project, _user("b@x.co"))
+        scoped.list_members.return_value = []
+        scoped.create_invitation.side_effect = [SolidtimeError("invalid_request", "bad"), None]
+
+        stats = reconcile_members(scoped)
+
+        assert (stats["errors"], stats["invited"]) == (1, 1)
+
+    def test_unavailable_raises(self, scoped, project):
+        _member(project, _user("a@x.co"))
+        scoped.list_members.return_value = []
+        scoped.create_invitation.side_effect = SolidtimeError("unavailable", "down")
+
+        with pytest.raises(SolidtimeError):
+            reconcile_members(scoped)
+
+    def test_reconcile_solidtime_includes_members_pass(self, scoped, project, mocker):
+        mocker.patch.object(tasks, "reconcile_project", return_value={"project": "existing"})
+        members = mocker.patch.object(tasks, "reconcile_members", return_value={"invited": 2})
+
+        results = tasks.reconcile_solidtime(dry_run=True, pause_seconds=0)
+
+        assert results["__members__"] == {"invited": 2}
+        members.assert_called_once_with(scoped, dry_run=True, pause_seconds=0)
+
+    @pytest.mark.parametrize("kwargs", [{"project_identifier": "SP"}, {"include_members": False}])
+    def test_reconcile_solidtime_skips_members_pass(self, scoped, project, mocker, kwargs):
+        mocker.patch.object(tasks, "reconcile_project", return_value={"project": "existing"})
+        members = mocker.patch.object(tasks, "reconcile_members")
+
+        results = tasks.reconcile_solidtime(**kwargs)
+
+        assert "__members__" not in results
+        members.assert_not_called()
+
+    def test_reconcile_solidtime_reports_members_error(self, scoped, project, mocker):
+        mocker.patch.object(tasks, "reconcile_project", return_value={"project": "existing"})
+        mocker.patch.object(tasks, "reconcile_members", side_effect=SolidtimeError("unavailable", "down"))
+        mocker.patch.object(tasks, "log_exception")
+
+        results = tasks.reconcile_solidtime()
+
+        assert results["__members__"] == {"error": "down"}

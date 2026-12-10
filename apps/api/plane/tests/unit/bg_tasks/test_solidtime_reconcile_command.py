@@ -47,7 +47,12 @@ class TestSolidtimeReconcileCommand:
         output = _run("--project", "KARA", "--dry-run", "--pause", "0")
 
         reconcile.assert_called_once_with(
-            project_identifier="KARA", dry_run=True, pause_seconds=0.0, rename_from=None, require_enabled=False
+            project_identifier="KARA",
+            dry_run=True,
+            pause_seconds=0.0,
+            rename_from=None,
+            require_enabled=False,
+            include_members=True,
         )
         assert output.splitlines()[0] == "DRY RUN: no changes will be written"
 
@@ -57,7 +62,12 @@ class TestSolidtimeReconcileCommand:
         _run()
 
         reconcile.assert_called_once_with(
-            project_identifier=None, dry_run=False, pause_seconds=0.3, rename_from=None, require_enabled=False
+            project_identifier=None,
+            dry_run=False,
+            pause_seconds=0.3,
+            rename_from=None,
+            require_enabled=False,
+            include_members=True,
         )
 
     def test_command_fails_when_not_configured(self, mocker):
@@ -102,7 +112,12 @@ class TestSolidtimeReconcileLegacyPrefix:
         output = _run("--project", "ECOM", "--rename-from", "sopi", "--dry-run")
 
         reconcile.assert_called_once_with(
-            project_identifier="ECOM", dry_run=True, pause_seconds=0.3, rename_from="SOPI", require_enabled=False
+            project_identifier="ECOM",
+            dry_run=True,
+            pause_seconds=0.3,
+            rename_from="SOPI",
+            require_enabled=False,
+            include_members=True,
         )
         assert "ECOM: renamed from SOPI: project_renamed=False tasks_renamed=297 errors=2" in output
         assert output.strip().splitlines()[-1] == "Total: created=0 renamed=0 unchanged=0 errors=2"
@@ -121,3 +136,33 @@ class TestSolidtimeReconcileOperator:
         _run("--dry-run")
 
         get_client.assert_called_once_with(require_enabled=False)
+
+
+@pytest.mark.unit
+class TestSolidtimeReconcileMembers:
+    def test_command_prints_members_line(self, configured, mocker):
+        mocker.patch(
+            f"{COMMAND}.reconcile_solidtime",
+            return_value={
+                "KARA": {"project": "existing", "created": 0, "renamed": 0, "unchanged": 1, "errors": 0},
+                "__members__": {"member": 5, "invited": 2, "already_invited": 1, "would_invite": 0, "errors": 0},
+            },
+        )
+
+        output = _run()
+
+        assert "members: member=5 invited=2 already_invited=1 would_invite=0 errors=0" in output
+        assert "__members__" not in output
+        assert output.strip().splitlines()[-1] == "Total: created=0 renamed=0 unchanged=1 errors=0"
+
+    def test_command_prints_members_error(self, configured, mocker):
+        mocker.patch(f"{COMMAND}.reconcile_solidtime", return_value={"__members__": {"error": "down"}})
+
+        assert "members: ERROR down" in _run()
+
+    def test_skip_members_flag(self, configured, mocker):
+        reconcile = mocker.patch(f"{COMMAND}.reconcile_solidtime", return_value={})
+
+        _run("--skip-members")
+
+        assert reconcile.call_args.kwargs["include_members"] is False
