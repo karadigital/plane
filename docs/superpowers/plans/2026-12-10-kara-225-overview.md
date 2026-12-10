@@ -6,10 +6,10 @@ Ask: add a Timeline (Gantt) layout to "Your work" so users see the nearest due w
 This file holds the requirements, decisions and edge cases for ALL phases.
 Each phase has its own plan file. A phase file points here and must not repeat or change these decisions.
 
-| Phase                                | Plan file                        | Status                                      |
-| ------------------------------------ | -------------------------------- | ------------------------------------------- |
-| 1 — Read-only timeline on all 3 tabs | `2026-12-10-kara-225-phase-1.md` | implemented, awaiting merge                 |
-| 2 — Drag to change dates             | `2026-12-10-kara-225-phase-2.md` | not written (write after phase 1 is merged) |
+| Phase                                | Plan file                        | Status                      |
+| ------------------------------------ | -------------------------------- | --------------------------- |
+| 1 — Read-only timeline on all 3 tabs | `2026-12-10-kara-225-phase-1.md` | implemented, awaiting merge |
+| 2 — Drag to change dates             | `2026-12-10-kara-225-phase-2.md` | implemented, awaiting merge |
 
 ## Requirements
 
