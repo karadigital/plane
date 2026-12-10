@@ -370,6 +370,9 @@ SOLIDTIME_SYNC_ENABLED = os.environ.get("SOLIDTIME_SYNC_ENABLED", "0").lower() i
 SOLIDTIME_SYNC_WORKSPACE_SLUG = os.environ.get("SOLIDTIME_SYNC_WORKSPACE_SLUG", "")
 SOLIDTIME_DEFAULT_CLIENT_ID = os.environ.get("SOLIDTIME_DEFAULT_CLIENT_ID", "")
 
+# Project whose states are copied into every new project in the same workspace; empty = Plane defaults.
+PROJECT_STATE_TEMPLATE_ID = os.environ.get("PROJECT_STATE_TEMPLATE_ID", "")
+
 # Analytics
 ANALYTICS_SECRET_KEY = os.environ.get("ANALYTICS_SECRET_KEY", False)
 ANALYTICS_BASE_API = os.environ.get("ANALYTICS_BASE_API", False)
