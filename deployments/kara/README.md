@@ -237,6 +237,41 @@ Cutover from the bridge:
 6. Once stable, archive `/opt/solidtime-bridge` and revoke the bridge's old
    solidtime token and Plane API key.
 
+### Inviting project members to Time (KARA-224)
+
+People added to a project in `SOLIDTIME_SYNC_WORKSPACE_SLUG` are invited to the
+solidtime organization as `employee`, which is enough to track time on the
+public projects Plane creates there. Only Member/Admin project members are
+invited (guests, bots and deactivated users are skipped). Someone who is
+already a member or already invited gets nothing new. solidtime only adds
+people through an emailed invitation, which they must open.
+
+- Triggers: adding a project member, and the daily reconcile (catches every
+  other way of joining).
+- The solidtime token must belong to an owner/admin: only they may invite.
+- Off until `SOLIDTIME_MEMBER_SYNC_ENABLED=1` (needs `SOLIDTIME_SYNC_ENABLED=1`).
+  `solidtime_reconcile` prints a `members:` line and runs the members pass even
+  while the flag is off; `--skip-members` leaves it out.
+
+Turning it on:
+
+```bash
+docker compose exec api python manage.py solidtime_reconcile --dry-run   # members: would_invite=N
+docker compose exec api python manage.py solidtime_reconcile             # sends the invitations
+# set SOLIDTIME_MEMBER_SYNC_ENABLED=1 in .env, then
+./deploy.sh --no-build
+```
+
+## New project defaults (KARA-224)
+
+New projects start with Cycles, Modules, Views and Pages on (Intake off), and
+copy the states of the project in `PROJECT_STATE_TEMPLATE_ID` (same workspace)
+at creation time. Empty or invalid → Plane's default states.
+
+```
+PROJECT_STATE_TEMPLATE_ID=7b56f8ba-f99d-45cb-bdea-70094c8cbc8b   # KARA
+```
+
 ### Time per work item in the public API (KARA-219)
 
 API-key clients (client-kara) read the time logged per work item with:
