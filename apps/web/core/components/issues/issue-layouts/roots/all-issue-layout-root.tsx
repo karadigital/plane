@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback } from "react";
 import { observer } from "mobx-react";
 import { useParams, useSearchParams } from "next/navigation";
 import useSWR from "swr";
@@ -51,22 +51,17 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
   const viewDetails = globalViewId ? getViewDetailsById(globalViewId) : undefined;
   const workItemFilters = globalViewId ? filters?.[globalViewId] : undefined;
   const activeLayout: EIssueLayoutTypes | undefined = workItemFilters?.displayFilters?.layout;
-  // Determine initial work item filters based on view type and availability
-  const initialWorkItemFilters = useMemo(() => {
-    if (!globalViewId) return undefined;
-
-    const isStaticView = STATIC_VIEW_TYPES.includes(globalViewId);
-    const hasViewDetails = Boolean(viewDetails);
-
-    if (!isStaticView && !hasViewDetails) return undefined;
-
-    return {
-      displayFilters: workItemFilters?.displayFilters,
-      displayProperties: workItemFilters?.displayProperties,
-      kanbanFilters: workItemFilters?.kanbanFilters,
-      richFilters: viewDetails?.rich_filters ?? {},
-    };
-  }, [globalViewId, viewDetails, workItemFilters]);
+  // Initial work item filters stay undefined until a custom view's details are loaded.
+  // Not memoized: the filter store mutates workItemFilters in place.
+  const initialWorkItemFilters =
+    globalViewId && (STATIC_VIEW_TYPES.includes(globalViewId) || viewDetails)
+      ? {
+          displayFilters: workItemFilters?.displayFilters,
+          displayProperties: workItemFilters?.displayProperties,
+          kanbanFilters: workItemFilters?.kanbanFilters,
+          richFilters: viewDetails?.rich_filters ?? {},
+        }
+      : undefined;
 
   // Custom hooks
   useWorkspaceIssueProperties(workspaceSlug);

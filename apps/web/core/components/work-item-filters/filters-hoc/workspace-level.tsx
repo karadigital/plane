@@ -79,15 +79,13 @@ export const WorkspaceLevelWorkItemFiltersHOC = observer(function WorkspaceLevel
   );
   const createViewLabel = useMemo(() => props.saveViewOptions?.label, [props.saveViewOptions?.label]);
   const updateViewLabel = useMemo(() => props.updateViewOptions?.label, [props.updateViewOptions?.label]);
-  const hasAdditionalChanges = useMemo(
-    () =>
-      !isEqual(initialWorkItemFilters?.displayFilters, viewDetails?.display_filters) ||
-      !isEqual(
-        removeNillKeys(initialWorkItemFilters?.displayProperties),
-        removeNillKeys(viewDetails?.display_properties)
-      ),
-    [initialWorkItemFilters, viewDetails]
-  );
+  // Not memoized: the filter store mutates the display settings in place.
+  const hasAdditionalChanges =
+    !isEqual(initialWorkItemFilters?.displayFilters, viewDetails?.display_filters) ||
+    !isEqual(
+      removeNillKeys(initialWorkItemFilters?.displayProperties),
+      removeNillKeys(viewDetails?.display_properties)
+    );
 
   const getDefaultViewDetailPayload: () => Partial<IWorkspaceView> = useCallback(
     () => ({
@@ -139,13 +137,13 @@ export const WorkspaceLevelWorkItemFiltersHOC = observer(function WorkspaceLevel
         /* No need to sync filters here as updateFilters already handles it */
         false
       )
-        .then(() => {
+        .then(() =>
           setToast({
             type: TOAST_TYPE.SUCCESS,
             title: "Success!",
             message: "Your view has been updated successfully.",
-          });
-        })
+          })
+        )
         .catch(() => {
           setToast({
             type: TOAST_TYPE.ERROR,
