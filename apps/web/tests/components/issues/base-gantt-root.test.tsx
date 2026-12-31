@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { EUserPermissions } from "@plane/constants";
@@ -29,7 +30,21 @@ const state: {
   bulkEnabled: boolean;
   props?: TGanttProps;
   updateIssueDates: ReturnType<typeof vi.fn>;
-} = { params: { workspaceSlug: "ws" }, roles: {}, issueMap: {}, bulkEnabled: true, updateIssueDates: vi.fn() };
+  storeType: string;
+  fetchIssues: ReturnType<typeof vi.fn>;
+  initGantt: ReturnType<typeof vi.fn>;
+  chartMounted: ReturnType<typeof vi.fn<() => void>>;
+} = {
+  params: { workspaceSlug: "ws" },
+  roles: {},
+  issueMap: {},
+  bulkEnabled: true,
+  updateIssueDates: vi.fn(),
+  storeType: "PROFILE",
+  fetchIssues: vi.fn(),
+  initGantt: vi.fn(),
+  chartMounted: vi.fn(),
+};
 
 vi.mock("@plane/propel/toast", () => ({
   setToast: vi.fn(),
@@ -37,11 +52,11 @@ vi.mock("@plane/propel/toast", () => ({
 }));
 vi.mock("next/navigation", () => ({ useParams: () => state.params }));
 vi.mock("@plane/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock("@/hooks/use-issue-layout-store", () => ({ useIssueStoreType: () => "PROFILE" }));
+vi.mock("@/hooks/use-issue-layout-store", () => ({ useIssueStoreType: () => state.storeType }));
 vi.mock("@/hooks/use-bulk-operation-status", () => ({ useBulkOperationStatus: () => state.bulkEnabled }));
-vi.mock("@/hooks/use-timeline-chart", () => ({ useTimeLineChart: () => ({ initGantt: vi.fn() }) }));
+vi.mock("@/hooks/use-timeline-chart", () => ({ useTimeLineChart: () => ({ initGantt: state.initGantt }) }));
 vi.mock("@/hooks/use-issues-actions", () => ({
-  useIssuesActions: () => ({ fetchIssues: vi.fn(), fetchNextIssues: vi.fn(), updateIssue: vi.fn() }),
+  useIssuesActions: () => ({ fetchIssues: state.fetchIssues, fetchNextIssues: vi.fn(), updateIssue: vi.fn() }),
 }));
 vi.mock("@/hooks/store/use-issues", () => ({
   useIssues: () => ({
@@ -70,6 +85,10 @@ vi.mock("@/components/issues/issue-layouts/issue-layout-HOC", () => ({
 vi.mock("@/components/gantt-chart/root", () => ({
   GanttChartRoot: (props: TGanttProps) => {
     state.props = props;
+    // Like the real chart, which hands its blockIds to the timeline store in an effect.
+    useEffect(() => {
+      state.chartMounted();
+    }, []);
     return null;
   },
 }));
@@ -100,6 +119,8 @@ describe("BaseGanttRoot permissions", () => {
       n: { id: "n", project_id: null },
     };
     state.bulkEnabled = true;
+    state.storeType = "PROFILE";
+    state.fetchIssues = vi.fn();
     state.props = undefined;
     vi.mocked(setToast).mockClear();
   });
@@ -138,6 +159,42 @@ describe("BaseGanttRoot permissions", () => {
       await props.updateBlockDates?.([{ id: "a", start_date: "2026-02-01" }]);
       expect(setToast).toHaveBeenCalledTimes(1);
       expect(setToast).toHaveBeenCalledWith(expect.objectContaining({ type: "error" }));
+    });
+  });
+
+  it("initialises the timeline before the chart's mount effect", () => {
+    state.initGantt = vi.fn();
+    state.chartMounted = vi.fn();
+    renderRoot();
+    expect(state.initGantt.mock.invocationCallOrder[0]).toBeLessThan(state.chartMounted.mock.invocationCallOrder[0]);
+  });
+
+  describe("workspace view (GLOBAL store)", () => {
+    it("does not fetch on mount, because AllIssueLayoutRoot does", () => {
+      state.storeType = "GLOBAL";
+      renderRoot();
+      expect(state.fetchIssues).not.toHaveBeenCalled();
+    });
+
+    it("still fetches on mount for the profile store", () => {
+      renderRoot();
+      expect(state.fetchIssues).toHaveBeenCalledTimes(1);
+    });
+
+    it("checks each item's own project and keeps reorder, quick add and selection off", () => {
+      state.storeType = "GLOBAL";
+      const props = renderRoot();
+      for (const key of PER_BLOCK)
+        expect(["a", "m", "g", "n", "missing"].map((id) => check(props[key], id))).toEqual([
+          true,
+          true,
+          false,
+          false,
+          false,
+        ]);
+      expect(props.enableReorder).toBe(false);
+      expect(props.enableSelection).toBe(false);
+      expect(props.quickAdd).toBeUndefined();
     });
   });
 

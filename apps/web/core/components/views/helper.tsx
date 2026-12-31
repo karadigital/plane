@@ -5,6 +5,7 @@
  */
 
 import { EIssueLayoutTypes } from "@plane/types";
+import { BaseGanttRoot } from "@/components/issues/issue-layouts/gantt/base-gantt-root";
 import { WorkspaceSpreadsheetRoot } from "@/components/issues/issue-layouts/spreadsheet/roots/workspace-root";
 
 export type TWorkspaceLayoutProps = {
@@ -50,6 +51,8 @@ export function WorkspaceActiveLayout(props: TWorkspaceLayoutProps) {
           issuesLoading={issuesLoading}
         />
       );
+    case EIssueLayoutTypes.GANTT:
+      return <BaseGanttRoot viewId={globalViewId} />;
     default:
       return <></>;
   }
