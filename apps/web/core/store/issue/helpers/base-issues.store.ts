@@ -766,7 +766,19 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     updates: { id: string; start_date?: string; target_date?: string }[],
     projectId?: string
   ) {
-    if (!projectId) return;
+    // Pages with no route project (profile, workspace views): dates are saved per item project.
+    // Each project call does its own optimistic update and rollback; items with no known project are skipped.
+    if (!projectId) {
+      const byProject: Record<string, IBlockUpdateDependencyData[]> = {};
+      for (const dateUpdate of updates) {
+        const issueProjectId = this.rootIssueStore.issues.getIssueById(dateUpdate.id)?.project_id;
+        if (issueProjectId) (byProject[issueProjectId] ??= []).push(dateUpdate);
+      }
+      await Promise.all(
+        Object.entries(byProject).map(([pid, list]) => this.updateIssueDates(workspaceSlug, list, pid))
+      );
+      return;
+    }
     const issueDatesBeforeChange: { id: string; start_date?: string; target_date?: string }[] = [];
     try {
       const getIssueById = this.rootIssueStore.issues.getIssueById;
